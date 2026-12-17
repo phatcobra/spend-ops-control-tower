@@ -1,0 +1,52 @@
+name: Deploy (AWS, OIDC)
+
+# Mirrors the aws-operations-poc deploy pattern: no long-lived AWS keys,
+# credentials come from GitHub OIDC only.
+#
+# KNOWN SETUP REQUIREMENT (see README "Deploy status"): the IAM role below
+# was provisioned for phatcobra/aws-operations-poc. Its OIDC trust policy
+# must be extended to this repository's subject claim
+# (repo:phatcobra/spend-ops-control-tower:...) and its permissions scoped to
+# this stack before this workflow can succeed. Until then the
+# configure-aws-credentials step will fail with an AssumeRole error — that
+# failure is the expected, honest state, not a bug in this workflow.
+# This workflow is therefore manual-only (workflow_dispatch).
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy-and-prove:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run tests first
+        run: |
+          pip install --quiet pytest
+          python -m pytest -q
+      - uses: aws-actions/setup-sam@v2
+      - name: Configure AWS credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::660838763909:role/aws-operations-poc-github-deploy-role
+          aws-region: us-east-2
+      - name: Build and deploy
+        run: |
+          sam build --template-file template.yaml
+          sam deploy --stack-name spend-ops-control-tower \
+            --region us-east-2 \
+            --resolve-s3 \
+            --capabilities CAPABILITY_IAM \
+            --parameter-overrides \
+              LambdaRuntimeRoleArn=arn:aws:iam::660838763909:role/aws-operations-poc-lambda-role \
+            --no-confirm-changeset --no-fail-on-empty-changeset
+      - name: Verify the live deployment
+        run: python proof/check_deployment.py --live --region us-east-2
