@@ -1,0 +1,146 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Spend Ops Control Tower: EventBridge-scheduled Lambda that runs the spend
+  intake pipeline (categorize -> policy check -> approval-queue routing) on a
+  sample batch, persists structured run evidence to DynamoDB, and exposes a
+  CloudWatch dashboard and a stale-heartbeat alarm. Mirrors the deploy shape
+  of phatcobra/aws-operations-poc. Creates no IAM resources; it uses the
+  pre-provisioned Lambda runtime role passed as a parameter.
+
+Parameters:
+  LambdaRuntimeRoleArn:
+    Type: String
+    Description: Pre-provisioned execution role for the intake Lambda (not created by this stack).
+  ScheduleExpression:
+    Type: String
+    Default: rate(1 hour)
+  LogRetentionInDays:
+    Type: Number
+    Default: 14
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Timeout: 60
+    MemorySize: 256
+
+Resources:
+  EvidenceTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: spend-ops-control-tower-runs
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: run_id
+          AttributeType: S
+        - AttributeName: timestamp
+          AttributeType: S
+      KeySchema:
+        - AttributeName: run_id
+          KeyType: HASH
+        - AttributeName: timestamp
+          KeyType: RANGE
+      Tags:
+        - Key: Project
+          Value: spend-ops-control-tower
+
+  IntakeLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/spend-ops-control-tower-intake
+      RetentionInDays: !Ref LogRetentionInDays
+
+  IntakeFunction:
+    Type: AWS::Serverless::Function
+    DependsOn: IntakeLogGroup
+    Properties:
+      FunctionName: spend-ops-control-tower-intake
+      Description: Spend intake pipeline — categorize, policy-check, route flagged items to the approval queue.
+      CodeUri: .
+      Handler: spendops.lambda_handler.handler
+      Role: !Ref LambdaRuntimeRoleArn
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref EvidenceTable
+      Events:
+        HourlySchedule:
+          Type: Schedule
+          Properties:
+            Schedule: !Ref ScheduleExpression
+            Description: Hourly sample intake run; evidence persisted to DynamoDB.
+
+  HeartbeatStaleAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: spend-ops-control-tower-heartbeat-stale
+      AlarmDescription: Fewer than one scheduled intake invocation per hour for two consecutive hours.
+      ActionsEnabled: false
+      Namespace: AWS/Lambda
+      MetricName: Invocations
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref IntakeFunction
+      Statistic: Sum
+      Period: 3600
+      EvaluationPeriods: 2
+      DatapointsToAlarm: 2
+      Threshold: 1
+      ComparisonOperator: LessThanThreshold
+      TreatMissingData: breaching
+
+  OperationsDashboard:
+    Type: AWS::CloudWatch::Dashboard
+    Properties:
+      DashboardName: spend-ops-control-tower-operations
+      DashboardBody: !Sub |
+        {
+          "start": "-PT24H",
+          "periodOverride": "inherit",
+          "widgets": [
+            {
+              "type": "text", "x": 0, "y": 0, "width": 24, "height": 2,
+              "properties": {"markdown": "# Spend Ops Control Tower — Operator Dashboard\nManaged by SAM/CloudFormation. Source: `phatcobra/spend-ops-control-tower`."}
+            },
+            {
+              "type": "metric", "x": 0, "y": 2, "width": 12, "height": 6,
+              "properties": {
+                "title": "Intake health — invocations / errors / throttles",
+                "view": "timeSeries", "stacked": false, "region": "${AWS::Region}", "period": 300,
+                "metrics": [
+                  ["AWS/Lambda", "Invocations", "FunctionName", "spend-ops-control-tower-intake", {"stat": "Sum", "label": "Invocations"}],
+                  [".", "Errors", ".", ".", {"stat": "Sum", "label": "Lambda Errors"}],
+                  [".", "Throttles", ".", ".", {"stat": "Sum", "label": "Throttles"}]
+                ]
+              }
+            },
+            {
+              "type": "metric", "x": 12, "y": 2, "width": 12, "height": 6,
+              "properties": {
+                "title": "Latency",
+                "view": "timeSeries", "stacked": false, "region": "${AWS::Region}", "period": 300,
+                "metrics": [
+                  ["AWS/Lambda", "Duration", "FunctionName", "spend-ops-control-tower-intake", {"stat": "Average", "label": "Average duration (ms)"}]
+                ]
+              }
+            },
+            {
+              "type": "log", "x": 0, "y": 8, "width": 24, "height": 8,
+              "properties": {
+                "title": "Recent intake runs",
+                "region": "${AWS::Region}", "view": "table",
+                "query": "SOURCE '/aws/lambda/spend-ops-control-tower-intake' | fields @timestamp, run_id, mode, processed, flagged, auto_approve_eligible, total_cost_usd | filter event = 'spend_ops_run' | sort @timestamp desc | limit 25"
+              }
+            }
+          ]
+        }
+
+Outputs:
+  FunctionName:
+    Value: !Ref IntakeFunction
+  TableName:
+    Value: !Ref EvidenceTable
+  HeartbeatAlarmName:
+    Value: !Ref HeartbeatStaleAlarm
+  OperationsDashboardName:
+    Value: !Ref OperationsDashboard
