@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dev dependencies (runtime itself is stdlib-only)
+        run: pip install --quiet pytest
+      - name: Run tests
+        run: python -m pytest -q
+      - name: Eval smoke — regenerate data, findings, eval, dashboard
+        run: |
+          python -m spendops.generator
+          python -m spendops.analysis
+          python -m spendops.evaluate
+          python -m spendops.dashboard
+      - name: Local deployment proof (handler executed in-process)
+        run: python proof/check_deployment.py --local
