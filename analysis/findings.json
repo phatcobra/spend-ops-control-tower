@@ -1,0 +1,61 @@
+{
+  "dataset": {
+    "records": 10000,
+    "total_spend_usd": 18566688.18,
+    "period_days": 90
+  },
+  "assumptions": {
+    "manual_review_minutes_per_record": 6.0,
+    "rework_minutes_per_miscategorized": 15.0,
+    "chase_minutes_per_missing_receipt": 20.0,
+    "followup_minutes_per_stuck_per_week": 30.0,
+    "loaded_hourly_rate_usd": 45.0,
+    "stuck_threshold_days": 5.0
+  },
+  "manual_baseline": {
+    "review_hours": 1000.0,
+    "review_cost_usd": 45000.0
+  },
+  "friction_causes": [
+    {
+      "cause": "Stuck approvals (pending > threshold, planted SLA breach)",
+      "count": 941,
+      "dollars_at_risk": 1728910.09,
+      "est_hours": 897.3,
+      "detail": "avg 13.4 days in approval vs 5-day threshold"
+    },
+    {
+      "cause": "Missing receipts (required above $75)",
+      "count": 650,
+      "dollars_at_risk": 1266024.51,
+      "est_hours": 216.7,
+      "detail": "audit exposure plus per-item chase time"
+    },
+    {
+      "cause": "Miscategorized spend (recorded category != true category)",
+      "count": 793,
+      "dollars_at_risk": 1593653.65,
+      "est_hours": 198.2,
+      "detail": "surfaces at month-end close; each one is recode + re-approval rework"
+    },
+    {
+      "cause": "Over-policy-limit spend",
+      "count": 494,
+      "dollars_at_risk": 3638795.27,
+      "est_hours": 0.0,
+      "detail": "spend that should have been stopped or escalated before approval"
+    },
+    {
+      "cause": "Duplicate invoices (same vendor + invoice number resubmitted)",
+      "count": 161,
+      "dollars_at_risk": 365260.34,
+      "est_hours": 0.0,
+      "detail": "double-payment risk if both copies clear approval"
+    }
+  ],
+  "friction_totals": {
+    "records_with_any_friction": 2715,
+    "extra_hours_beyond_review": 1312.2,
+    "dollars_at_risk": 4004055.61
+  }
+}
