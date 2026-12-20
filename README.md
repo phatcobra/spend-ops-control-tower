@@ -1,35 +1,60 @@
 # Spend Ops Control Tower
 
-**A Product Operations case study, end to end: investigate the friction in a corporate spend operation, build an AI workflow that fixes the top problems, and prove — with evals — whether it actually works.**
+**A Product Operations case study: can an AI model categorize messy company expenses better than fixed rules, and is it good enough to trust?**
 
-> Personal project by Alex Meisel. All data is **synthetic** (generated in this repo, ground truth known by construction). No employer data, no employer claims — a self-taught builder demonstrating the work on a realistic problem in the finance-operations domain.
+> Personal project by Alex Meisel. All data is **synthetic**. No employer data and no employer claims.
 
-## 30-second summary
+## Result: a real AI model vs. fixed rules
 
-- **Investigated:** 10,000 synthetic spend records (card transactions, invoices, procurement requests; $18,566,688.18 over 90 days). Manual review baseline: **1,000 hours / $45,000 per quarter** at stated assumptions (6 min/record, $45/h loaded).
-- **Found:** 2,715 records (27%) carried planted friction. Biggest cause: **stuck approvals — 941 records, ~897 extra hours** of follow-up, averaging 13.4 days in approval against a 5-day threshold. Plus 793 miscategorized records, 650 missing receipts, 494 over-policy-limit purchases, and 161 duplicate invoices. **$4,004,055.61** sat in over-limit + duplicate spend that should never clear as-is. Full report: [analysis/findings.md](analysis/findings.md).
-- **Built:** an intake pipeline that categorizes each record, checks it against a policy book (per-category limits, receipt rules, duplicate detection) *before* approval, and routes work through a **model router** — cheap/fast tier for easy cases, strong tier for hard ones, with cost, latency and confidence logged per task. Anything flagged goes to a **human approval queue; flagged records are never auto-approved** (enforced in code, covered by tests).
-- **Validated:** on a 200-case gold set, the router scores **92.0% categorization accuracy** and **0.917 policy-flag F1**, vs 90.5% / 0.852 for a cheap-only single-tier baseline — at **$0.00078/task, 61% cheaper than running everything on the strong tier** ($0.00200/task). Costs are modelled per-tier prices; latency is measured. Full numbers: [eval/results.json](eval/results.json).
-- **Dashboard:** [dashboard/index.html](dashboard/index.html) — static, generated from the real findings + eval JSON.
+The question: on messy expenses, does an AI model categorize better than hand-written rules?
 
-## Architecture
+| 240 final-test expenses | Fixed rules (version 1) | AI model (Qwen 3.5 4B) |
+|---|---|---|
+| Correct, of the 204 that fit a category | 65 (32%) | **168 (82%)** |
+| 95% range | 26% to 39% | 77% to 87% |
+| Unclear expenses sent to a person, of 36 | 0 | 22 |
+| Time per expense | under 1 ms | 24 seconds on a 2014 desktop processor |
+
+The AI alone was right on 108 expenses and the rules alone on 5 (exact paired test, p < 0.0001). Full output: [eval/messy/final.json](eval/messy/final.json).
+
+**What the practice run changed.** On 60 separate practice expenses, the first prompt scored 35 of 49 but never once said it was unsure. Giving the model the same "No good fit" and "Can't tell" answers the human labeler had raised that to 39 of 49, and it began sending unclear expenses to a person. The prompt, settings and labels were then frozen before the final test.
+
+**Conclusion: use it to suggest, not to approve.** It handled 206 of 240 expenses without asking, and 38 of those were wrong. That is a good first draft for a person to confirm, and not good enough to run alone. Its misses also show a gap in the category list: nothing covers taxis, parking, fuel or car rental.
+
+### How far to trust this
+
+- **The expenses are made up.** Claude wrote all 300. This is not evidence about real company spending.
+- **One person labeled them,** working from plain-English descriptions Claude wrote. The model saw only the raw card text. On 30 repeats, all 30 labels matched.
+- **Some labels are debatable or look like slips,** such as a recruiter's placement fee marked as software. They were left alone after scoring, along with two pairs of similar expenses labeled differently.
+- **The rules were not designed for text this messy,** so some AI advantage was expected.
+- **A larger model was dropped.** Gemma 4 12B was planned as a second opinion but took about 10 minutes per expense on this computer.
+- **Built with Claude as a coding assistant.**
+
+Reproduce the score from the saved answers, with no model installed: `python -m spendops.messy_eval --split final`
+
+## Version 1: rules-based case study
+
+Version 1 uses no AI. Both router tiers are fixed rules, and its costs are assumed prices.
+
+- **Data:** 10,000 generated records with planted problems, so the totals describe the generator and not a real company.
+- **Found:** 2,715 records (27%) had a planted problem. Stuck approvals were the largest group (941). See [analysis/findings.md](analysis/findings.md).
+- **Built:** policy checks for limits, receipts and duplicates run before approval. Any flagged record goes to a person and is never auto-approved. Tests enforce this.
+- **Score:** 92.0% for the two-tier rules vs. 90.5% for one tier on 200 cases. That is three cases, which could be chance.
+- **Known flaws:** easy records contain the answer's keywords, hard records have a randomly assigned category, and some duplicate invoices carry the wrong label. Those flaws are why the test above uses new data.
+- **Dashboard:** [dashboard/index.html](dashboard/index.html)
 
 ```mermaid
 flowchart LR
-    A[Generator<br/>10k synthetic records<br/>+ ground truth] --> B[Investigation<br/>findings sized in $ and hours]
-    B --> C[Intake pipeline]
-    C --> D{Model router<br/>easy vs hard signals}
-    D -->|easy| E[Cheap tier<br/>fast-rules-v1]
-    D -->|hard| F[Strong tier<br/>deep-rules-v1]
-    E --> G[Policy engine<br/>limits · receipts · duplicates]
-    F --> G
-    G -->|no flags| H[Auto-approve eligible]
-    G -->|any flag| I[Human approval queue<br/>never auto-approved]
-    A --> J[Eval harness<br/>200 gold cases]
-    C --> J
-    J --> K[Dashboard<br/>static HTML from real JSON]
-    C --> L[Lambda + EventBridge<br/>DynamoDB evidence · CloudWatch]
+    A[Expense] --> B{Categorize}
+    B -->|version 1| C[Fixed rules]
+    B -->|tested above| D[AI model]
+    D -->|no good answer| G[Person reviews]
+    C --> E[Policy checks<br/>limits, receipts, duplicates]
+    E -->|any flag| G
+    E -->|no flags| F[Eligible for approval]
 ```
+
+The AI model is tested on its own and is not yet connected to the policy checks.
 
 ## Run it locally (no API keys, stdlib only)
 
@@ -37,19 +62,19 @@ flowchart LR
 git clone https://github.com/phatcobra/spend-ops-control-tower
 cd spend-ops-control-tower
 python scripts/run_all.py        # generate -> analyze -> eval -> dashboard
-python -m pytest                 # 17 tests (dev: pip install pytest)
+python -m pytest                 # 42 tests (dev: pip install pytest)
 python proof/check_deployment.py --local   # executes the Lambda handler in-process
 ```
 
-Then open `dashboard/index.html`. Everything runs offline: the router's two tiers are deterministic local backends, so CI and any visitor get the same results.
+Then open `dashboard/index.html`. Everything here runs offline and gives the same results every time.
 
-## How the router decides
+## How the version 1 rules router decides
 
 Routing signals are observable *before* classification: unknown/ambiguous vendor, generic description, amount > $5,000, or a procurement commitment → strong tier; everything else → cheap tier. On the gold set that split was **136 cheap / 64 strong**. Each decision logs tier, backend, modelled cost, measured latency and confidence ([spendops/router.py](spendops/router.py)).
 
-## Plugging in an LLM backend
+## Run the AI model yourself
 
-Backends are interchangeable behind one interface — `classify(record) -> (category, confidence)` plus `name` and `cost_per_task_usd`. `spendops/backends.py` ships the two local backends and an `LLMBackend` stub documenting the contract. The project is keyless by design; no provider is wired in.
+Install [Ollama](https://ollama.com), run `ollama pull qwen3.5:4b`, then `python -m spendops.messy_eval --split dev --live`. Saved answers are reused, so delete `eval/messy/responses.jsonl` first to make the model answer again. It runs on your own computer with no API key.
 
 ## Deploy (AWS)
 
@@ -68,10 +93,8 @@ Backends are interchangeable behind one interface — `classify(record) -> (cate
 | `spendops/evaluate.py` | Gold-set eval: router vs single-tier baseline |
 | `spendops/dashboard.py` | Static dashboard generator |
 | `spendops/lambda_handler.py` | Lambda entry point (intake + scheduled evidence runs) |
+| `spendops/llm.py` / `messy_eval.py` | AI model connection, and the test against the rules |
+| `data/messy/` | 300 messy expenses, hand labels, practice/final split |
 | `template.yaml` | SAM template (Lambda, EventBridge, DynamoDB, CloudWatch) |
 | `proof/check_deployment.py` | Local and live deployment proof |
 | `tests/` | Generator determinism, policy, router, eval reproducibility |
-
-## Method note
-
-Baseline first, causes sized, then build, then measure the build against a baseline of its own. Every headline number above is regenerated by `scripts/run_all.py` — if a number in this README ever disagrees with the JSON outputs, the JSON is right and the README is stale.
