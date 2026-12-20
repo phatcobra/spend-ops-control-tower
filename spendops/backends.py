@@ -8,9 +8,7 @@ with **no API keys** — in CI, on a visitor's laptop, anywhere:
 - ``DeepRulesBackend``  — the strong tier: vendor aliases, weighted keyword
   scoring, department priors and per-category amount-range priors.
 
-``LLMBackend`` documents the interface an LLM-backed classifier must satisfy
-to be dropped into the router in place of either tier. It is intentionally
-not wired to any provider: this project ships keyless by design.
+These are version 1's fixed rules. The real model backend is in ``llm.py``.
 
 Costs are *modelled* per-task prices (documented in the README), used to
 compare routing strategies; latency is measured for real with a clock.
@@ -89,22 +87,3 @@ class DeepRulesBackend:
         total = sum(max(0.0, s) for s in scores.values()) or 1.0
         confidence = round(max(0.05, min(0.99, scores[best] / total + 0.35)), 3)
         return best, confidence
-
-
-class LLMBackend:
-    """Interface stub for an LLM-backed classifier (not shipped wired-up).
-
-    To use one: implement ``classify(record) -> (category, confidence)`` and
-    set ``name`` / ``cost_per_task_usd``, then pass the instance to
-    ``ModelRouter(cheap=..., strong=...)``. Keeping this boundary clean is
-    the point of the router: tiers are interchangeable.
-    """
-
-    name = "llm-unconfigured"
-    cost_per_task_usd = 0.0
-
-    def classify(self, record: dict) -> tuple[str, float]:
-        raise NotImplementedError(
-            "No LLM backend is configured. The shipped local backends need "
-            "no API keys; see README 'Plugging in an LLM backend'."
-        )

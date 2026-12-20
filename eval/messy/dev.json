@@ -1,0 +1,350 @@
+{
+  "split": "dev",
+  "records": 60,
+  "models": {
+    "small": "qwen3.5:4b"
+  },
+  "setups": {
+    "rules": {
+      "accuracy": 0.3469,
+      "correct": 17,
+      "answerable": 49,
+      "accuracy_95": [
+        0.2292,
+        0.4869
+      ],
+      "handled_without_a_person": 60,
+      "accuracy_when_handled_alone": 0.2833,
+      "no_answer_records": 11,
+      "no_answer_records_sent_to_a_person": 0,
+      "false_over_limit_flags": 0,
+      "missed_over_limit_flags": 1,
+      "avg_latency_ms": 0.0,
+      "escalated": 0,
+      "problems": 0,
+      "wrong": [
+        {
+          "record_id": "MSG-015",
+          "vendor": "Kingsley Couriers Intl",
+          "description": "demo unit to singapore, insured",
+          "label": "Shipping & Logistics",
+          "answer": "Travel - Airfare"
+        },
+        {
+          "record_id": "MSG-018",
+          "vendor": "JUSTWORKS",
+          "description": "fee",
+          "label": "Professional Services",
+          "answer": "Office Supplies"
+        },
+        {
+          "record_id": "MSG-022",
+          "vendor": "LYFT *RIDE SUN 9PM",
+          "description": "home from launch",
+          "label": "Travel - Lodging",
+          "answer": "Meals & Catering"
+        },
+        {
+          "record_id": "MSG-025",
+          "vendor": "AIR CANADA 0142209113",
+          "description": "toronto conf",
+          "label": "Travel - Airfare",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-027",
+          "vendor": "HubSpot",
+          "description": "marketing hub pro annual",
+          "label": "Software & SaaS",
+          "answer": "Marketing"
+        },
+        {
+          "record_id": "MSG-037",
+          "vendor": "HERTZ RENT-A-CAR",
+          "description": "3 days phoenix customer visits",
+          "label": "Professional Services",
+          "answer": "Travel - Airfare"
+        },
+        {
+          "record_id": "MSG-041",
+          "vendor": "Anchor Background Checks",
+          "description": "batch of 20",
+          "label": "Professional Services",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-042",
+          "vendor": "SP CUSTOMINK",
+          "description": "shirts for hackathon",
+          "label": "Marketing",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-049",
+          "vendor": "Uline",
+          "description": "500 mailer boxes 12x9x4",
+          "label": "Shipping & Logistics",
+          "answer": "Office Supplies"
+        },
+        {
+          "record_id": "MSG-053",
+          "vendor": "CALENDLY",
+          "description": "teams",
+          "label": "Software & SaaS",
+          "answer": "Meals & Catering"
+        },
+        {
+          "record_id": "MSG-062",
+          "vendor": "CLOUDFLARE",
+          "description": "pro plan 4 domains",
+          "label": "Cloud & Hosting",
+          "answer": "Meals & Catering"
+        },
+        {
+          "record_id": "MSG-073",
+          "vendor": "AMERICINN LODGE",
+          "description": "plant visit",
+          "label": "Travel - Lodging",
+          "answer": "Office Supplies"
+        },
+        {
+          "record_id": "MSG-080",
+          "vendor": "PANDA EXPRESS 1940",
+          "description": "OT meal",
+          "label": "Meals & Catering",
+          "answer": "Office Supplies"
+        },
+        {
+          "record_id": "MSG-122",
+          "vendor": "GETTYIMAGES",
+          "description": "hero photo license",
+          "label": "Marketing",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-145",
+          "vendor": "MICROCENTER 115",
+          "description": "cables, power strips, kvm",
+          "label": "Hardware & IT Equipment",
+          "answer": "Shipping & Logistics"
+        },
+        {
+          "record_id": "MSG-162",
+          "vendor": "LA QUINTA INN TUL",
+          "description": "onsite wk 2",
+          "label": "Travel - Lodging",
+          "answer": "Travel - Airfare"
+        },
+        {
+          "record_id": "MSG-163",
+          "vendor": "PAYPAL *FREELANCEWRI",
+          "description": "2 blog posts",
+          "label": "Marketing",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-166",
+          "vendor": "FRONTIER AI 4228810",
+          "description": "carry on",
+          "label": "Travel - Airfare",
+          "answer": "Meals & Catering"
+        },
+        {
+          "record_id": "MSG-177",
+          "vendor": "Cascade Security Labs",
+          "description": "pen test fall",
+          "label": "Professional Services",
+          "answer": "Cloud & Hosting"
+        },
+        {
+          "record_id": "MSG-178",
+          "vendor": "SEMRUSH",
+          "description": "guru plan",
+          "label": "Software & SaaS",
+          "answer": "Travel - Lodging"
+        },
+        {
+          "record_id": "MSG-218",
+          "vendor": "SHERATON MTG SVCS",
+          "description": "coffee break + pastries 30 ppl",
+          "label": "Meals & Catering",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-221",
+          "vendor": "REDDIT ADS",
+          "description": "test budget",
+          "label": "Marketing",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-224",
+          "vendor": "MOO PRINT",
+          "description": "stickers for laptops giveaway",
+          "label": "Marketing",
+          "answer": "Office Supplies"
+        },
+        {
+          "record_id": "MSG-236",
+          "vendor": "MAILCHIMP *MISC",
+          "description": "contacts overage",
+          "label": "Software & SaaS",
+          "answer": "Meals & Catering"
+        },
+        {
+          "record_id": "MSG-239",
+          "vendor": "Harbor & Pine LLP",
+          "description": "contract review - vendor MSA, 6.5 hrs",
+          "label": "Professional Services",
+          "answer": "Cloud & Hosting"
+        },
+        {
+          "record_id": "MSG-245",
+          "vendor": "WALL ST JOURNAL",
+          "description": "digital sub",
+          "label": "Software & SaaS",
+          "answer": "Meals & Catering"
+        },
+        {
+          "record_id": "MSG-257",
+          "vendor": "SPOTIFY ADS STUDIO",
+          "description": "audio spots",
+          "label": "Marketing",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-267",
+          "vendor": "UPS STORE 4471",
+          "description": "ship samples to buyer",
+          "label": "Shipping & Logistics",
+          "answer": "Meals & Catering"
+        },
+        {
+          "record_id": "MSG-281",
+          "vendor": "NAMECHEAP",
+          "description": "ssl certs",
+          "label": "Cloud & Hosting",
+          "answer": "Meals & Catering"
+        },
+        {
+          "record_id": "MSG-285",
+          "vendor": "Helix Labs",
+          "description": "lab time + report",
+          "label": "Professional Services",
+          "answer": "Hardware & IT Equipment"
+        },
+        {
+          "record_id": "MSG-292",
+          "vendor": "TST* BREW HALL",
+          "description": "team outing",
+          "label": "Meals & Catering",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-296",
+          "vendor": "RAILWAY.APP",
+          "description": "side service staging",
+          "label": "Cloud & Hosting",
+          "answer": "Software & SaaS"
+        }
+      ]
+    },
+    "small_model": {
+      "accuracy": 0.7959,
+      "correct": 39,
+      "answerable": 49,
+      "accuracy_95": [
+        0.6636,
+        0.8852
+      ],
+      "handled_without_a_person": 49,
+      "accuracy_when_handled_alone": 0.7959,
+      "no_answer_records": 11,
+      "no_answer_records_sent_to_a_person": 7,
+      "false_over_limit_flags": 0,
+      "missed_over_limit_flags": 0,
+      "avg_latency_ms": 25346.7,
+      "escalated": 0,
+      "problems": 0,
+      "wrong": [
+        {
+          "record_id": "MSG-022",
+          "vendor": "LYFT *RIDE SUN 9PM",
+          "description": "home from launch",
+          "label": "Travel - Lodging",
+          "answer": null
+        },
+        {
+          "record_id": "MSG-025",
+          "vendor": "AIR CANADA 0142209113",
+          "description": "toronto conf",
+          "label": "Travel - Airfare",
+          "answer": null
+        },
+        {
+          "record_id": "MSG-037",
+          "vendor": "HERTZ RENT-A-CAR",
+          "description": "3 days phoenix customer visits",
+          "label": "Professional Services",
+          "answer": null
+        },
+        {
+          "record_id": "MSG-049",
+          "vendor": "Uline",
+          "description": "500 mailer boxes 12x9x4",
+          "label": "Shipping & Logistics",
+          "answer": "Office Supplies"
+        },
+        {
+          "record_id": "MSG-122",
+          "vendor": "GETTYIMAGES",
+          "description": "hero photo license",
+          "label": "Marketing",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-166",
+          "vendor": "FRONTIER AI 4228810",
+          "description": "carry on",
+          "label": "Travel - Airfare",
+          "answer": null
+        },
+        {
+          "record_id": "MSG-176",
+          "vendor": "FACEBK *H7K2M9QW42",
+          "description": "",
+          "label": "Marketing",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-224",
+          "vendor": "MOO PRINT",
+          "description": "stickers for laptops giveaway",
+          "label": "Marketing",
+          "answer": "Office Supplies"
+        },
+        {
+          "record_id": "MSG-281",
+          "vendor": "NAMECHEAP",
+          "description": "ssl certs",
+          "label": "Cloud & Hosting",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-296",
+          "vendor": "RAILWAY.APP",
+          "description": "side service staging",
+          "label": "Cloud & Hosting",
+          "answer": "Software & SaaS"
+        }
+      ]
+    }
+  },
+  "comparisons": {
+    "rules vs small_model": {
+      "only_rules_right": 1,
+      "only_small_model_right": 23,
+      "p_value": 0.0
+    }
+  }
+}

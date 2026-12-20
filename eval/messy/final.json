@@ -1,0 +1,1281 @@
+{
+  "split": "final",
+  "records": 240,
+  "models": {
+    "small": "qwen3.5:4b"
+  },
+  "setups": {
+    "rules": {
+      "accuracy": 0.3186,
+      "correct": 65,
+      "answerable": 204,
+      "accuracy_95": [
+        0.2585,
+        0.3854
+      ],
+      "handled_without_a_person": 240,
+      "accuracy_when_handled_alone": 0.2708,
+      "no_answer_records": 36,
+      "no_answer_records_sent_to_a_person": 0,
+      "false_over_limit_flags": 1,
+      "missed_over_limit_flags": 8,
+      "avg_latency_ms": 0.0,
+      "escalated": 0,
+      "problems": 0,
+      "wrong": [
+        {
+          "record_id": "MSG-002",
+          "vendor": "CONFERENCE REG SAASTR",
+          "description": "2 passes early bird",
+          "label": "Professional Services",
+          "answer": "Marketing"
+        },
+        {
+          "record_id": "MSG-004",
+          "vendor": "Copperfield PR",
+          "description": "monthly press retainer",
+          "label": "Software & SaaS",
+          "answer": "Professional Services"
+        },
+        {
+          "record_id": "MSG-007",
+          "vendor": "ULINE *SHIP SUPPLIES",
+          "description": "tape, bubble wrap, void fill",
+          "label": "Office Supplies",
+          "answer": "Shipping & Logistics"
+        },
+        {
+          "record_id": "MSG-008",
+          "vendor": "Juniper Recruiting",
+          "description": "placement fee - sr analyst",
+          "label": "Software & SaaS",
+          "answer": "Professional Services"
+        },
+        {
+          "record_id": "MSG-009",
+          "vendor": "DIGITALOCEAN.COM",
+          "description": "droplets sept",
+          "label": "Cloud & Hosting",
+          "answer": "Shipping & Logistics"
+        },
+        {
+          "record_id": "MSG-010",
+          "vendor": "GOGOAIR.COM",
+          "description": "wifi on plane",
+          "label": "Travel - Airfare",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-011",
+          "vendor": "MONOPRICE",
+          "description": "hdmi 50ft x4",
+          "label": "Hardware & IT Equipment",
+          "answer": "Office Supplies"
+        },
+        {
+          "record_id": "MSG-014",
+          "vendor": "GOOGLE *YOUTUBEPREMIUM",
+          "description": "demo room tv",
+          "label": "Professional Services",
+          "answer": "Travel - Lodging"
+        },
+        {
+          "record_id": "MSG-019",
+          "vendor": "RENTALCARS.COM",
+          "description": "suv for booth gear haul",
+          "label": "Hardware & IT Equipment",
+          "answer": "Travel - Lodging"
+        },
+        {
+          "record_id": "MSG-021",
+          "vendor": "DHL EXPRESS 4412098",
+          "description": "contracts to london ofc",
+          "label": "Shipping & Logistics",
+          "answer": "Meals & Catering"
+        },
+        {
+          "record_id": "MSG-026",
+          "vendor": "PAYPAL *JSMITHDSGN",
+          "description": "landing page mockups",
+          "label": "Professional Services",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-029",
+          "vendor": "AIRBNB * HMXQ3K9T2A",
+          "description": "offsite house 3 nights",
+          "label": "Travel - Lodging",
+          "answer": "Hardware & IT Equipment"
+        },
+        {
+          "record_id": "MSG-032",
+          "vendor": "DELTA SKY CLUB",
+          "description": "day pass",
+          "label": "Travel - Airfare",
+          "answer": "Meals & Catering"
+        },
+        {
+          "record_id": "MSG-035",
+          "vendor": "JABRA STORE",
+          "description": "headsets support team x8",
+          "label": "Hardware & IT Equipment",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-039",
+          "vendor": "NEWEGG INC",
+          "description": "ssd 2tb x2 ram",
+          "label": "Hardware & IT Equipment",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-040",
+          "vendor": "BROOKSTONE AIRPORT",
+          "description": "forgot headphones",
+          "label": "Travel - Airfare",
+          "answer": "Meals & Catering"
+        },
+        {
+          "record_id": "MSG-046",
+          "vendor": "MCDONALDS F1184",
+          "description": "on the road",
+          "label": "Meals & Catering",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-047",
+          "vendor": "Grainger",
+          "description": "label printer thermal",
+          "label": "Hardware & IT Equipment",
+          "answer": "Shipping & Logistics"
+        },
+        {
+          "record_id": "MSG-050",
+          "vendor": "THE HOME DEPOT 6177",
+          "description": "extension cords booth",
+          "label": "Hardware & IT Equipment",
+          "answer": "Meals & Catering"
+        },
+        {
+          "record_id": "MSG-051",
+          "vendor": "TOASTTAB *GREEK CORNER",
+          "description": "boxed lunches training day",
+          "label": "Meals & Catering",
+          "answer": "Travel - Lodging"
+        },
+        {
+          "record_id": "MSG-054",
+          "vendor": "Sterling Debt Recovery",
+          "description": "contingency fee aug",
+          "label": "Professional Services",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-055",
+          "vendor": "Delgado & Roe",
+          "description": "employment matter consult",
+          "label": "Professional Services",
+          "answer": "Marketing"
+        },
+        {
+          "record_id": "MSG-057",
+          "vendor": "Beacon Payroll Services",
+          "description": "bi-weekly processing",
+          "label": "Professional Services",
+          "answer": "Travel - Airfare"
+        },
+        {
+          "record_id": "MSG-058",
+          "vendor": "DISCOUNT MUGS",
+          "description": "300 mugs w logo",
+          "label": "Marketing",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-063",
+          "vendor": "Corsair Components",
+          "description": "gpu workstation parts",
+          "label": "Hardware & IT Equipment",
+          "answer": "Cloud & Hosting"
+        },
+        {
+          "record_id": "MSG-065",
+          "vendor": "ADROLL",
+          "description": "retargeting",
+          "label": "Marketing",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-066",
+          "vendor": "OPENAI API",
+          "description": "usage tier 3",
+          "label": "Cloud & Hosting",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-067",
+          "vendor": "Kestrel Data Systems",
+          "description": "annual plan true-up 14 users",
+          "label": "Software & SaaS",
+          "answer": "Professional Services"
+        },
+        {
+          "record_id": "MSG-070",
+          "vendor": "Silverline Couriers",
+          "description": "same-day to notary",
+          "label": "Shipping & Logistics",
+          "answer": "Meals & Catering"
+        },
+        {
+          "record_id": "MSG-074",
+          "vendor": "1PASSWORD",
+          "description": "families -> business",
+          "label": "Software & SaaS",
+          "answer": "Travel - Lodging"
+        },
+        {
+          "record_id": "MSG-075",
+          "vendor": "POLLEVERYWHERE",
+          "description": "1 mo for townhall",
+          "label": "Software & SaaS",
+          "answer": "Meals & Catering"
+        },
+        {
+          "record_id": "MSG-081",
+          "vendor": "GOOGLE *CLOUD 01F3A2",
+          "description": "bigquery overages",
+          "label": "Cloud & Hosting",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-082",
+          "vendor": "VISTAPRINT",
+          "description": "biz cards new AE",
+          "label": "Office Supplies",
+          "answer": "Meals & Catering"
+        },
+        {
+          "record_id": "MSG-086",
+          "vendor": "MONGODBCLOUD",
+          "description": "atlas m30",
+          "label": "Cloud & Hosting",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-087",
+          "vendor": "MICROSOFT*365 BUSINESS",
+          "description": "E3 lic",
+          "label": "Software & SaaS",
+          "answer": "Hardware & IT Equipment"
+        },
+        {
+          "record_id": "MSG-088",
+          "vendor": "OPENAI *CHATGPT SUBSCR",
+          "description": "team workspace",
+          "label": "Software & SaaS",
+          "answer": "Travel - Lodging"
+        },
+        {
+          "record_id": "MSG-089",
+          "vendor": "INTUIT *QBOOKS ONLINE",
+          "description": "monthly",
+          "label": "Software & SaaS",
+          "answer": "Shipping & Logistics"
+        },
+        {
+          "record_id": "MSG-091",
+          "vendor": "ELASTIC CLOUD",
+          "description": "search cluster",
+          "label": "Cloud & Hosting",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-094",
+          "vendor": "MIRO.COM",
+          "description": "6 full members",
+          "label": "Software & SaaS",
+          "answer": "Meals & Catering"
+        },
+        {
+          "record_id": "MSG-095",
+          "vendor": "SURVEYMONKEY",
+          "description": "advantage annual",
+          "label": "Software & SaaS",
+          "answer": "Travel - Airfare"
+        },
+        {
+          "record_id": "MSG-098",
+          "vendor": "GOOGLE *GSUITE_ORCHARD",
+          "description": "email + drive",
+          "label": "Software & SaaS",
+          "answer": "Travel - Airfare"
+        },
+        {
+          "record_id": "MSG-099",
+          "vendor": "SQ *CORNER DELI",
+          "description": "sandwiches board mtg",
+          "label": "Meals & Catering",
+          "answer": "Office Supplies"
+        },
+        {
+          "record_id": "MSG-108",
+          "vendor": "OFFICE DEPOT #582",
+          "description": "chair mats + binder clips",
+          "label": "Office Supplies",
+          "answer": "Meals & Catering"
+        },
+        {
+          "record_id": "MSG-109",
+          "vendor": "Meridian Freight Lines",
+          "description": "2 pallets to Reno whse",
+          "label": "Shipping & Logistics",
+          "answer": "Hardware & IT Equipment"
+        },
+        {
+          "record_id": "MSG-110",
+          "vendor": "LINKEDIN JOB 884120",
+          "description": "backend role posting",
+          "label": "Professional Services",
+          "answer": "Travel - Airfare"
+        },
+        {
+          "record_id": "MSG-112",
+          "vendor": "Steelpoint Furniture",
+          "description": "6 sit stand desks",
+          "label": "Office Supplies",
+          "answer": "Professional Services"
+        },
+        {
+          "record_id": "MSG-114",
+          "vendor": "ANKER DIRECT",
+          "description": "power banks for field team",
+          "label": "Hardware & IT Equipment",
+          "answer": "Travel - Airfare"
+        },
+        {
+          "record_id": "MSG-116",
+          "vendor": "MEDIUM CORP",
+          "description": "promoted article",
+          "label": "Marketing",
+          "answer": "Shipping & Logistics"
+        },
+        {
+          "record_id": "MSG-117",
+          "vendor": "BKG*BOOKING.COM HOTEL",
+          "description": "lisbon web conf",
+          "label": "Travel - Lodging",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-118",
+          "vendor": "TWILIO SENDGRID",
+          "description": "email sending sept",
+          "label": "Software & SaaS",
+          "answer": "Meals & Catering"
+        },
+        {
+          "record_id": "MSG-120",
+          "vendor": "RAMEN HOUSE 12",
+          "description": "team dinner, includes $60 karaoke room",
+          "label": "Meals & Catering",
+          "answer": "Travel - Lodging"
+        },
+        {
+          "record_id": "MSG-121",
+          "vendor": "Redwood Event Services",
+          "description": "AV for customer day",
+          "label": "Professional Services",
+          "answer": "Marketing"
+        },
+        {
+          "record_id": "MSG-123",
+          "vendor": "Larkspur Legal Group",
+          "description": "TM filing new logo",
+          "label": "Professional Services",
+          "answer": "Marketing"
+        },
+        {
+          "record_id": "MSG-126",
+          "vendor": "BACKBLAZE INC",
+          "description": "b2 backup",
+          "label": "Cloud & Hosting",
+          "answer": "Meals & Catering"
+        },
+        {
+          "record_id": "MSG-127",
+          "vendor": "IKEA BROOKLYN",
+          "description": "2 desks for new hires",
+          "label": "Office Supplies",
+          "answer": "Shipping & Logistics"
+        },
+        {
+          "record_id": "MSG-129",
+          "vendor": "UBER *ONE MEMBERSHIP",
+          "description": "",
+          "label": "Software & SaaS",
+          "answer": "Travel - Airfare"
+        },
+        {
+          "record_id": "MSG-130",
+          "vendor": "SPIRIT AIRL 4872210",
+          "description": "bag + seat",
+          "label": "Travel - Airfare",
+          "answer": "Meals & Catering"
+        },
+        {
+          "record_id": "MSG-133",
+          "vendor": "BEST BUY 00006213",
+          "description": "webcam for conf room",
+          "label": "Hardware & IT Equipment",
+          "answer": "Office Supplies"
+        },
+        {
+          "record_id": "MSG-134",
+          "vendor": "HAMPTON INN CLT",
+          "description": "1 night, training",
+          "label": "Travel - Lodging",
+          "answer": "Office Supplies"
+        },
+        {
+          "record_id": "MSG-135",
+          "vendor": "Foxglove Research",
+          "description": "12 user interviews recruited",
+          "label": "Professional Services",
+          "answer": "Hardware & IT Equipment"
+        },
+        {
+          "record_id": "MSG-136",
+          "vendor": "RESIDENCE INN AUS",
+          "description": "laundry",
+          "label": "Travel - Lodging",
+          "answer": "Meals & Catering"
+        },
+        {
+          "record_id": "MSG-138",
+          "vendor": "Lattice & Loom Design",
+          "description": "brand refresh milestone 2 of 3",
+          "label": "Marketing",
+          "answer": "Professional Services"
+        },
+        {
+          "record_id": "MSG-139",
+          "vendor": "APPLE STORE R095",
+          "description": "replacement charger + adapter",
+          "label": "Hardware & IT Equipment",
+          "answer": "Meals & Catering"
+        },
+        {
+          "record_id": "MSG-142",
+          "vendor": "AZURE *MSFT BILLING",
+          "description": "azure devops + vm",
+          "label": "Cloud & Hosting",
+          "answer": "Hardware & IT Equipment"
+        },
+        {
+          "record_id": "MSG-143",
+          "vendor": "Summerfield Catering",
+          "description": "holiday party dep 50%",
+          "label": "Meals & Catering",
+          "answer": "Professional Services"
+        },
+        {
+          "record_id": "MSG-147",
+          "vendor": "ALASKA AIR 0272288104",
+          "description": "pdx",
+          "label": "Travel - Airfare",
+          "answer": "Shipping & Logistics"
+        },
+        {
+          "record_id": "MSG-148",
+          "vendor": "MICROSOFT*STORE",
+          "description": "surface pen",
+          "label": "Hardware & IT Equipment",
+          "answer": "Meals & Catering"
+        },
+        {
+          "record_id": "MSG-150",
+          "vendor": "MOTEL 6 4410",
+          "description": "storm, road closed",
+          "label": "Travel - Lodging",
+          "answer": "Office Supplies"
+        },
+        {
+          "record_id": "MSG-152",
+          "vendor": "RESIDENCE INN AUS",
+          "description": "5 nts implementation",
+          "label": "Travel - Lodging",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-153",
+          "vendor": "Cisco Reseller Direct",
+          "description": "firewall appliance",
+          "label": "Hardware & IT Equipment",
+          "answer": "Cloud & Hosting"
+        },
+        {
+          "record_id": "MSG-158",
+          "vendor": "Bluebird Couriers",
+          "description": "mthly acct",
+          "label": "Shipping & Logistics",
+          "answer": "Travel - Airfare"
+        },
+        {
+          "record_id": "MSG-159",
+          "vendor": "ZAPIER.COM/CHARGE",
+          "description": "task overage",
+          "label": "Software & SaaS",
+          "answer": "Office Supplies"
+        },
+        {
+          "record_id": "MSG-161",
+          "vendor": "SLACK T02K8QX11",
+          "description": "biz+ upgrade prorated",
+          "label": "Software & SaaS",
+          "answer": "Shipping & Logistics"
+        },
+        {
+          "record_id": "MSG-164",
+          "vendor": "BELKIN INTL",
+          "description": "surge protectors x6",
+          "label": "Hardware & IT Equipment",
+          "answer": "Office Supplies"
+        },
+        {
+          "record_id": "MSG-167",
+          "vendor": "7-ELEVEN 33120",
+          "description": "water ice for booth",
+          "label": "Meals & Catering",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-168",
+          "vendor": "LENOVO GROUP",
+          "description": "thinkpad battery",
+          "label": "Hardware & IT Equipment",
+          "answer": "Meals & Catering"
+        },
+        {
+          "record_id": "MSG-171",
+          "vendor": "Maple Grove Movers",
+          "description": "move 14 desks floor 3 to 5",
+          "label": "Shipping & Logistics",
+          "answer": "Marketing"
+        },
+        {
+          "record_id": "MSG-173",
+          "vendor": "ADOBE *CREATIVE CLD",
+          "description": "stock images pack",
+          "label": "Marketing",
+          "answer": "Meals & Catering"
+        },
+        {
+          "record_id": "MSG-179",
+          "vendor": "NOTION LABS, INC.",
+          "description": "ai add-on",
+          "label": "Software & SaaS",
+          "answer": "Shipping & Logistics"
+        },
+        {
+          "record_id": "MSG-180",
+          "vendor": "SQUARESPACE INC.",
+          "description": "event microsite",
+          "label": "Cloud & Hosting",
+          "answer": "Meals & Catering"
+        },
+        {
+          "record_id": "MSG-181",
+          "vendor": "HILTON GARDEN INN BOS",
+          "description": "restaurant chg room 412",
+          "label": "Meals & Catering",
+          "answer": "Travel - Lodging"
+        },
+        {
+          "record_id": "MSG-184",
+          "vendor": "ONTRAC SHIPPING",
+          "description": "label adj",
+          "label": "Shipping & Logistics",
+          "answer": "Office Supplies"
+        },
+        {
+          "record_id": "MSG-185",
+          "vendor": "LEGALZOOM*",
+          "description": "foreign qualification TX",
+          "label": "Professional Services",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-186",
+          "vendor": "FASTLY INC",
+          "description": "cdn traffic",
+          "label": "Cloud & Hosting",
+          "answer": "Travel - Lodging"
+        },
+        {
+          "record_id": "MSG-191",
+          "vendor": "FEDEX 771204985512",
+          "description": "return defective units",
+          "label": "Shipping & Logistics",
+          "answer": "Office Supplies"
+        },
+        {
+          "record_id": "MSG-193",
+          "vendor": "Trident Freight",
+          "description": "liftgate + residential fee",
+          "label": "Shipping & Logistics",
+          "answer": "Office Supplies"
+        },
+        {
+          "record_id": "MSG-195",
+          "vendor": "Hollis Freight Brokers",
+          "description": "expo return shipment",
+          "label": "Shipping & Logistics",
+          "answer": "Marketing"
+        },
+        {
+          "record_id": "MSG-198",
+          "vendor": "Thornbury Interpreters",
+          "description": "ASL for all hands",
+          "label": "Professional Services",
+          "answer": "Travel - Airfare"
+        },
+        {
+          "record_id": "MSG-200",
+          "vendor": "UNITED 0162291103847",
+          "description": "refund fare difference -> rebooked",
+          "label": "Travel - Airfare",
+          "answer": "Office Supplies"
+        },
+        {
+          "record_id": "MSG-202",
+          "vendor": "DOLLAR TREE",
+          "description": "poster board, tape",
+          "label": "Office Supplies",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-204",
+          "vendor": "DATADOG, INC.",
+          "description": "infra hosts aug",
+          "label": "Software & SaaS",
+          "answer": "Hardware & IT Equipment"
+        },
+        {
+          "record_id": "MSG-205",
+          "vendor": "JETBLUE 2792140055831",
+          "description": "even more space seat",
+          "label": "Travel - Airfare",
+          "answer": "Meals & Catering"
+        },
+        {
+          "record_id": "MSG-206",
+          "vendor": "Granite Records Storage",
+          "description": "shred 14 boxes",
+          "label": "Professional Services",
+          "answer": "Travel - Lodging"
+        },
+        {
+          "record_id": "MSG-209",
+          "vendor": "X CORP. PAID FEATURES",
+          "description": "boosted launch post",
+          "label": "Marketing",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-210",
+          "vendor": "LOOM SUBSCRIPTION",
+          "description": "14 creators",
+          "label": "Software & SaaS",
+          "answer": "Shipping & Logistics"
+        },
+        {
+          "record_id": "MSG-211",
+          "vendor": "VZ*DOMAIN TRANSFER",
+          "description": "",
+          "label": "Cloud & Hosting",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-213",
+          "vendor": "TST* THE COPPER SPOON",
+          "description": "dinner w/ prospects after demo",
+          "label": "Meals & Catering",
+          "answer": "Travel - Lodging"
+        },
+        {
+          "record_id": "MSG-214",
+          "vendor": "GODADDY.COM",
+          "description": "domain renewal 3 yrs",
+          "label": "Cloud & Hosting",
+          "answer": "Meals & Catering"
+        },
+        {
+          "record_id": "MSG-215",
+          "vendor": "TST* OSTERIA LUNA",
+          "description": "closing dinner w/ counsel",
+          "label": "Meals & Catering",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-216",
+          "vendor": "DD *DOORDASH PANERA",
+          "description": "all hands bagels",
+          "label": "Meals & Catering",
+          "answer": "Office Supplies"
+        },
+        {
+          "record_id": "MSG-217",
+          "vendor": "LINODE AKAMAI",
+          "description": "nodes",
+          "label": "Cloud & Hosting",
+          "answer": "Meals & Catering"
+        },
+        {
+          "record_id": "MSG-219",
+          "vendor": "Cobalt Managed IT",
+          "description": "monthly support contract",
+          "label": "Professional Services",
+          "answer": "Cloud & Hosting"
+        },
+        {
+          "record_id": "MSG-220",
+          "vendor": "SQ *TACO TRUCK NO 9",
+          "description": "summer fri truck, 45 ppl",
+          "label": "Meals & Catering",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-222",
+          "vendor": "TILE INC",
+          "description": "trackers for demo cases",
+          "label": "Hardware & IT Equipment",
+          "answer": "Meals & Catering"
+        },
+        {
+          "record_id": "MSG-223",
+          "vendor": "AMZN MKTP US*2K7RT41Q0",
+          "description": "usb-c hubs x3",
+          "label": "Hardware & IT Equipment",
+          "answer": "Meals & Catering"
+        },
+        {
+          "record_id": "MSG-225",
+          "vendor": "Baywood Property Mgmt",
+          "description": "cleaning + trash sept",
+          "label": "Professional Services",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-228",
+          "vendor": "Sundial Studios",
+          "description": "30 sec explainer video",
+          "label": "Marketing",
+          "answer": "Professional Services"
+        },
+        {
+          "record_id": "MSG-229",
+          "vendor": "SOUTHWES 5262118840",
+          "description": "early bird + wifi",
+          "label": "Travel - Airfare",
+          "answer": "Meals & Catering"
+        },
+        {
+          "record_id": "MSG-230",
+          "vendor": "DELTA AIR BAGGAGE FEE",
+          "description": "checked booth materials",
+          "label": "Travel - Airfare",
+          "answer": "Meals & Catering"
+        },
+        {
+          "record_id": "MSG-232",
+          "vendor": "Vantage Translation Bureau",
+          "description": "help ctr -> spanish, 22k words",
+          "label": "Professional Services",
+          "answer": "Cloud & Hosting"
+        },
+        {
+          "record_id": "MSG-234",
+          "vendor": "HILTON GARDEN INN BOS",
+          "description": "2 nts mktg summit",
+          "label": "Travel - Lodging",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-235",
+          "vendor": "Oakline Audit Group",
+          "description": "SOC 2 readiness",
+          "label": "Professional Services",
+          "answer": "Cloud & Hosting"
+        },
+        {
+          "record_id": "MSG-237",
+          "vendor": "USPS PO 3591200437",
+          "description": "certified mail x6",
+          "label": "Shipping & Logistics",
+          "answer": "Meals & Catering"
+        },
+        {
+          "record_id": "MSG-238",
+          "vendor": "ROYAL MAIL POSTAGE",
+          "description": "uk swag packs",
+          "label": "Shipping & Logistics",
+          "answer": "Office Supplies"
+        },
+        {
+          "record_id": "MSG-240",
+          "vendor": "KRISPY KREME 0331",
+          "description": "donuts for warehouse crew",
+          "label": "Meals & Catering",
+          "answer": "Office Supplies"
+        },
+        {
+          "record_id": "MSG-243",
+          "vendor": "FedEx Freight",
+          "description": "ltl quote 4 skids to expo",
+          "label": "Shipping & Logistics",
+          "answer": "Marketing"
+        },
+        {
+          "record_id": "MSG-246",
+          "vendor": "HEROKU*SEP-40021887",
+          "description": "dynos",
+          "label": "Cloud & Hosting",
+          "answer": "Shipping & Logistics"
+        },
+        {
+          "record_id": "MSG-249",
+          "vendor": "Summit Expo Group",
+          "description": "10x10 booth deposit spring show",
+          "label": "Marketing",
+          "answer": "Professional Services"
+        },
+        {
+          "record_id": "MSG-255",
+          "vendor": "BING ADS",
+          "description": "cpc oct",
+          "label": "Marketing",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-259",
+          "vendor": "Polar Networks",
+          "description": "wifi access pts 8",
+          "label": "Hardware & IT Equipment",
+          "answer": "Cloud & Hosting"
+        },
+        {
+          "record_id": "MSG-260",
+          "vendor": "COSTCO WHSE #0318",
+          "description": "snacks + sodas for kitchen",
+          "label": "Meals & Catering",
+          "answer": "Office Supplies"
+        },
+        {
+          "record_id": "MSG-261",
+          "vendor": "TYPEFORM",
+          "description": "plus",
+          "label": "Software & SaaS",
+          "answer": "Meals & Catering"
+        },
+        {
+          "record_id": "MSG-262",
+          "vendor": "UNITED 0162288417390",
+          "description": "chg fee flight to DEN",
+          "label": "Travel - Airfare",
+          "answer": "Meals & Catering"
+        },
+        {
+          "record_id": "MSG-265",
+          "vendor": "IBERIA 0752233418",
+          "description": "madrid onsite",
+          "label": "Travel - Airfare",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-268",
+          "vendor": "PITCH DECK PRINTS",
+          "description": "rush 20 copies investor mtg",
+          "label": "Office Supplies",
+          "answer": "Travel - Lodging"
+        },
+        {
+          "record_id": "MSG-270",
+          "vendor": "Brightwater Print Co",
+          "description": "500 tradeshow flyers + 2 banners",
+          "label": "Marketing",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-272",
+          "vendor": "WALGREENS 7741",
+          "description": "batteries AA for clickers",
+          "label": "Office Supplies",
+          "answer": "Meals & Catering"
+        },
+        {
+          "record_id": "MSG-273",
+          "vendor": "TST* ROOFTOP 41",
+          "description": "cocktails w/ press",
+          "label": "Meals & Catering",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-277",
+          "vendor": "KAYAK *FLIGHTS",
+          "description": "sea-sjc one way",
+          "label": "Travel - Airfare",
+          "answer": "Office Supplies"
+        },
+        {
+          "record_id": "MSG-279",
+          "vendor": "Orchard Couriers",
+          "description": "legal docs ny>nj",
+          "label": "Shipping & Logistics",
+          "answer": "Professional Services"
+        },
+        {
+          "record_id": "MSG-280",
+          "vendor": "COURSERA",
+          "description": "SQL course reimbursement",
+          "label": "Professional Services",
+          "answer": "Meals & Catering"
+        },
+        {
+          "record_id": "MSG-284",
+          "vendor": "NETLIFY",
+          "description": "build minutes",
+          "label": "Cloud & Hosting",
+          "answer": "Meals & Catering"
+        },
+        {
+          "record_id": "MSG-286",
+          "vendor": "CANVA* I04482-19332817",
+          "description": "pro",
+          "label": "Software & SaaS",
+          "answer": "Office Supplies"
+        },
+        {
+          "record_id": "MSG-287",
+          "vendor": "WEBFLOW.COM",
+          "description": "cms plan + contractor seat",
+          "label": "Cloud & Hosting",
+          "answer": "Meals & Catering"
+        },
+        {
+          "record_id": "MSG-289",
+          "vendor": "LUFTHANSA 2202214478",
+          "description": "upgrade w/ points + cash",
+          "label": "Travel - Airfare",
+          "answer": "Travel - Lodging"
+        },
+        {
+          "record_id": "MSG-291",
+          "vendor": "Sequoia Crating",
+          "description": "custom crates demo units",
+          "label": "Shipping & Logistics",
+          "answer": "Cloud & Hosting"
+        },
+        {
+          "record_id": "MSG-293",
+          "vendor": "Evergreen Tax Services",
+          "description": "sales tax filing 4 states",
+          "label": "Professional Services",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-294",
+          "vendor": "LOGITECH",
+          "description": "ergo mouse (medical accom)",
+          "label": "Hardware & IT Equipment",
+          "answer": "Meals & Catering"
+        },
+        {
+          "record_id": "MSG-295",
+          "vendor": "B&H PHOTO 800-606-6969",
+          "description": "ring light and mic, product videos",
+          "label": "Hardware & IT Equipment",
+          "answer": "Travel - Lodging"
+        }
+      ]
+    },
+    "small_model": {
+      "accuracy": 0.8235,
+      "correct": 168,
+      "answerable": 204,
+      "accuracy_95": [
+        0.7654,
+        0.8697
+      ],
+      "handled_without_a_person": 206,
+      "accuracy_when_handled_alone": 0.8155,
+      "no_answer_records": 36,
+      "no_answer_records_sent_to_a_person": 22,
+      "false_over_limit_flags": 2,
+      "missed_over_limit_flags": 1,
+      "avg_latency_ms": 24401.9,
+      "escalated": 0,
+      "problems": 0,
+      "wrong": [
+        {
+          "record_id": "MSG-002",
+          "vendor": "CONFERENCE REG SAASTR",
+          "description": "2 passes early bird",
+          "label": "Professional Services",
+          "answer": "Marketing"
+        },
+        {
+          "record_id": "MSG-004",
+          "vendor": "Copperfield PR",
+          "description": "monthly press retainer",
+          "label": "Software & SaaS",
+          "answer": "Marketing"
+        },
+        {
+          "record_id": "MSG-007",
+          "vendor": "ULINE *SHIP SUPPLIES",
+          "description": "tape, bubble wrap, void fill",
+          "label": "Office Supplies",
+          "answer": "Shipping & Logistics"
+        },
+        {
+          "record_id": "MSG-008",
+          "vendor": "Juniper Recruiting",
+          "description": "placement fee - sr analyst",
+          "label": "Software & SaaS",
+          "answer": "Professional Services"
+        },
+        {
+          "record_id": "MSG-014",
+          "vendor": "GOOGLE *YOUTUBEPREMIUM",
+          "description": "demo room tv",
+          "label": "Professional Services",
+          "answer": null
+        },
+        {
+          "record_id": "MSG-019",
+          "vendor": "RENTALCARS.COM",
+          "description": "suv for booth gear haul",
+          "label": "Hardware & IT Equipment",
+          "answer": null
+        },
+        {
+          "record_id": "MSG-020",
+          "vendor": "DOCUSIGN",
+          "description": "envelopes pack",
+          "label": "Software & SaaS",
+          "answer": "Office Supplies"
+        },
+        {
+          "record_id": "MSG-026",
+          "vendor": "PAYPAL *JSMITHDSGN",
+          "description": "landing page mockups",
+          "label": "Professional Services",
+          "answer": "Marketing"
+        },
+        {
+          "record_id": "MSG-032",
+          "vendor": "DELTA SKY CLUB",
+          "description": "day pass",
+          "label": "Travel - Airfare",
+          "answer": null
+        },
+        {
+          "record_id": "MSG-040",
+          "vendor": "BROOKSTONE AIRPORT",
+          "description": "forgot headphones",
+          "label": "Travel - Airfare",
+          "answer": null
+        },
+        {
+          "record_id": "MSG-050",
+          "vendor": "THE HOME DEPOT 6177",
+          "description": "extension cords booth",
+          "label": "Hardware & IT Equipment",
+          "answer": "Office Supplies"
+        },
+        {
+          "record_id": "MSG-061",
+          "vendor": "LE PAIN QUOTIDIEN",
+          "description": "coffees, press interview",
+          "label": "Meals & Catering",
+          "answer": null
+        },
+        {
+          "record_id": "MSG-070",
+          "vendor": "Silverline Couriers",
+          "description": "same-day to notary",
+          "label": "Shipping & Logistics",
+          "answer": null
+        },
+        {
+          "record_id": "MSG-082",
+          "vendor": "VISTAPRINT",
+          "description": "biz cards new AE",
+          "label": "Office Supplies",
+          "answer": "Marketing"
+        },
+        {
+          "record_id": "MSG-126",
+          "vendor": "BACKBLAZE INC",
+          "description": "b2 backup",
+          "label": "Cloud & Hosting",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-136",
+          "vendor": "RESIDENCE INN AUS",
+          "description": "laundry",
+          "label": "Travel - Lodging",
+          "answer": null
+        },
+        {
+          "record_id": "MSG-141",
+          "vendor": "Prairie Print & Mail",
+          "description": "postcard drop 8k addresses",
+          "label": "Marketing",
+          "answer": "Shipping & Logistics"
+        },
+        {
+          "record_id": "MSG-150",
+          "vendor": "MOTEL 6 4410",
+          "description": "storm, road closed",
+          "label": "Travel - Lodging",
+          "answer": null
+        },
+        {
+          "record_id": "MSG-156",
+          "vendor": "Quarry Analytics",
+          "description": "custom dashboard build",
+          "label": "Professional Services",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-173",
+          "vendor": "ADOBE *CREATIVE CLD",
+          "description": "stock images pack",
+          "label": "Marketing",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-180",
+          "vendor": "SQUARESPACE INC.",
+          "description": "event microsite",
+          "label": "Cloud & Hosting",
+          "answer": "Marketing"
+        },
+        {
+          "record_id": "MSG-181",
+          "vendor": "HILTON GARDEN INN BOS",
+          "description": "restaurant chg room 412",
+          "label": "Meals & Catering",
+          "answer": "Travel - Lodging"
+        },
+        {
+          "record_id": "MSG-187",
+          "vendor": "PAGERDUTY",
+          "description": "on call 20 users",
+          "label": "Software & SaaS",
+          "answer": "Professional Services"
+        },
+        {
+          "record_id": "MSG-191",
+          "vendor": "FEDEX 771204985512",
+          "description": "return defective units",
+          "label": "Shipping & Logistics",
+          "answer": null
+        },
+        {
+          "record_id": "MSG-200",
+          "vendor": "UNITED 0162291103847",
+          "description": "refund fare difference -> rebooked",
+          "label": "Travel - Airfare",
+          "answer": null
+        },
+        {
+          "record_id": "MSG-204",
+          "vendor": "DATADOG, INC.",
+          "description": "infra hosts aug",
+          "label": "Software & SaaS",
+          "answer": "Cloud & Hosting"
+        },
+        {
+          "record_id": "MSG-206",
+          "vendor": "Granite Records Storage",
+          "description": "shred 14 boxes",
+          "label": "Professional Services",
+          "answer": "Office Supplies"
+        },
+        {
+          "record_id": "MSG-225",
+          "vendor": "Baywood Property Mgmt",
+          "description": "cleaning + trash sept",
+          "label": "Professional Services",
+          "answer": "Office Supplies"
+        },
+        {
+          "record_id": "MSG-238",
+          "vendor": "ROYAL MAIL POSTAGE",
+          "description": "uk swag packs",
+          "label": "Shipping & Logistics",
+          "answer": "Marketing"
+        },
+        {
+          "record_id": "MSG-249",
+          "vendor": "Summit Expo Group",
+          "description": "10x10 booth deposit spring show",
+          "label": "Marketing",
+          "answer": null
+        },
+        {
+          "record_id": "MSG-255",
+          "vendor": "BING ADS",
+          "description": "cpc oct",
+          "label": "Marketing",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-268",
+          "vendor": "PITCH DECK PRINTS",
+          "description": "rush 20 copies investor mtg",
+          "label": "Office Supplies",
+          "answer": "Marketing"
+        },
+        {
+          "record_id": "MSG-279",
+          "vendor": "Orchard Couriers",
+          "description": "legal docs ny>nj",
+          "label": "Shipping & Logistics",
+          "answer": "Professional Services"
+        },
+        {
+          "record_id": "MSG-280",
+          "vendor": "COURSERA",
+          "description": "SQL course reimbursement",
+          "label": "Professional Services",
+          "answer": null
+        },
+        {
+          "record_id": "MSG-284",
+          "vendor": "NETLIFY",
+          "description": "build minutes",
+          "label": "Cloud & Hosting",
+          "answer": "Software & SaaS"
+        },
+        {
+          "record_id": "MSG-287",
+          "vendor": "WEBFLOW.COM",
+          "description": "cms plan + contractor seat",
+          "label": "Cloud & Hosting",
+          "answer": "Software & SaaS"
+        }
+      ]
+    }
+  },
+  "comparisons": {
+    "rules vs small_model": {
+      "only_rules_right": 5,
+      "only_small_model_right": 108,
+      "p_value": 0.0
+    }
+  }
+}
