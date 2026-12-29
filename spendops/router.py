@@ -12,6 +12,7 @@ Every routing decision is logged with tier, modelled cost, measured latency
 and the backend's confidence, so the cost/quality trade-off is auditable
 per task instead of asserted in aggregate.
 """
+
 from __future__ import annotations
 
 import time

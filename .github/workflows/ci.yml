@@ -11,20 +11,34 @@ permissions:
 jobs:
   test-and-eval:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install dev dependencies (runtime itself is stdlib-only)
-        run: pip install --quiet pytest
-      - name: Run tests
-        run: python -m pytest -q
-      - name: Eval smoke — regenerate data, findings, eval, dashboard
+      - name: Install locked development tools
         run: |
-          python -m spendops.generator
-          python -m spendops.analysis
-          python -m spendops.evaluate
-          python -m spendops.dashboard
-      - name: Local deployment proof (handler executed in-process)
+          python -m pip install uv==0.12.10
+          uv sync --locked --extra dev --no-install-project
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+      - name: Lint and check formatting
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Type check with mypy
+        run: mypy spendops scripts proof
+      - name: Test with branch coverage
+        run: python -m pytest -q --cov=spendops --cov-branch --cov-report=term-missing --cov-report=xml --cov-fail-under=80
+      - name: Save coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: spendops-coverage
+          path: coverage.xml
+          if-no-files-found: error
+      - name: Rebuild the dashboard and replay saved model responses
+        run: |
+          python scripts/run_all.py
+          python -m spendops.messy_eval --split final
+      - name: Verify local intake and approval decisions
         run: python proof/check_deployment.py --local

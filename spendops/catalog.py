@@ -4,10 +4,28 @@ Single source of truth used by the generator, the policy engine and the
 classification backends, so every layer is working from the same policy book.
 """
 
-CATEGORIES = {
+from typing import TypedDict
+
+
+class Category(TypedDict):
+    vendors: list[str]
+    limit: float
+    median_amount: float
+    keywords: list[str]
+
+
+CATEGORIES: dict[str, Category] = {
     "Software & SaaS": {
-        "vendors": ["Salesforce", "Slack Technologies", "Zoom Video", "Adobe",
-                    "Atlassian", "GitHub Inc", "Notion Labs", "Datadog"],
+        "vendors": [
+            "Salesforce",
+            "Slack Technologies",
+            "Zoom Video",
+            "Adobe",
+            "Atlassian",
+            "GitHub Inc",
+            "Notion Labs",
+            "Datadog",
+        ],
         "limit": 5000.0,
         "median_amount": 850.0,
         "keywords": ["subscription", "license", "seats", "software", "saas", "platform"],
@@ -73,18 +91,30 @@ CATEGORIES = {
 # "hard" cases the router escalates to the strong tier.
 AMBIGUOUS_VENDORS = ["Global Services LLC", "Prime Solutions Inc", "City Office Mart"]
 
-GENERIC_DESCRIPTIONS = ["services rendered", "monthly charge", "payment",
-                        "miscellaneous", "general services", "invoice payment"]
+GENERIC_DESCRIPTIONS = [
+    "services rendered",
+    "monthly charge",
+    "payment",
+    "miscellaneous",
+    "general services",
+    "invoice payment",
+]
 
 VENDOR_TO_CATEGORY = {
-    vendor: category
-    for category, spec in CATEGORIES.items()
-    for vendor in spec["vendors"]
+    vendor: category for category, spec in CATEGORIES.items() for vendor in spec["vendors"]
 }
 
 RECEIPT_REQUIRED_ABOVE = 75.0
 
-DEPARTMENTS = ["Engineering", "Sales", "Marketing", "Finance", "Operations",
-               "People", "Customer Success", "Product"]
+DEPARTMENTS = [
+    "Engineering",
+    "Sales",
+    "Marketing",
+    "Finance",
+    "Operations",
+    "People",
+    "Customer Success",
+    "Product",
+]
 
 APPROVAL_STEPS = ["manager", "finance", "procurement", "vp"]

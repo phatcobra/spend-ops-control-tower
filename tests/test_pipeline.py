@@ -3,12 +3,20 @@ from spendops.pipeline import process_batch
 
 def rec(**over):
     base = {
-        "record_id": "T-1", "record_type": "card_transaction", "vendor": "Staples",
-        "description": "paper toner supplies", "amount": 60.0, "currency": "USD",
+        "record_id": "T-1",
+        "record_type": "card_transaction",
+        "vendor": "Staples",
+        "description": "paper toner supplies",
+        "amount": 60.0,
+        "currency": "USD",
         "category_recorded": "Office Supplies",
-        "submitted_at": "2026-11-01T10:00:00+00:00", "department": "Operations",
-        "submitter": "EMP-001", "receipt_attached": True,
-        "approval_step": "manager", "status": "pending", "days_in_approval": 1.0,
+        "submitted_at": "2026-11-01T10:00:00+00:00",
+        "department": "Operations",
+        "submitter": "EMP-001",
+        "receipt_attached": True,
+        "approval_step": "manager",
+        "status": "pending",
+        "days_in_approval": 1.0,
         "invoice_number": None,
     }
     base.update(over)
@@ -49,9 +57,10 @@ def test_duplicate_invoice_flagged():
 
 
 def test_no_flagged_record_is_ever_auto_approved():
-    batch = [rec(record_id=f"T-{i}", amount=a, receipt_attached=rc)
-             for i, (a, rc) in enumerate([(2500.0, True), (200.0, False),
-                                          (60.0, True), (9000.0, False)])]
+    batch = [
+        rec(record_id=f"T-{i}", amount=a, receipt_attached=rc)
+        for i, (a, rc) in enumerate([(2500.0, True), (200.0, False), (60.0, True), (9000.0, False)])
+    ]
     for r in process_batch(batch):
         if r["flags"]:
             assert r["decision"] == "approval_queue"

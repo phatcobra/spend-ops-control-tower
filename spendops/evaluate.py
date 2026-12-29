@@ -11,6 +11,7 @@ only) the tier split. Written to eval/results.json.
 
 Run:  python -m spendops.evaluate
 """
+
 from __future__ import annotations
 
 import json
@@ -38,25 +39,39 @@ class _SingleTierRouter(ModelRouter):
 
     def classify(self, record):
         import time
+
         start = time.perf_counter()
         category, confidence = self.cheap.classify(record)
-        return {"category": category, "confidence": confidence, "tier": "cheap",
-                "backend": self.cheap.name, "cost_usd": self.cheap.cost_per_task_usd,
-                "latency_ms": round((time.perf_counter() - start) * 1000.0, 3),
-                "difficulty_signals": []}
+        return {
+            "category": category,
+            "confidence": confidence,
+            "tier": "cheap",
+            "backend": self.cheap.name,
+            "cost_usd": self.cheap.cost_per_task_usd,
+            "latency_ms": round((time.perf_counter() - start) * 1000.0, 3),
+            "difficulty_signals": [],
+        }
 
 
 def _score(results: list[dict], truth: list[dict]) -> dict:
     t = {x["record_id"]: x for x in truth}
     n = len(results)
-    cat_correct = sum(1 for r in results
-                      if r["category_predicted"] == t[r["record_id"]]["category_true"])
-    tp = sum(1 for r in results if r["has_policy_violation"]
-             and t[r["record_id"]]["is_policy_violation"])
-    fp = sum(1 for r in results if r["has_policy_violation"]
-             and not t[r["record_id"]]["is_policy_violation"])
-    fn = sum(1 for r in results if not r["has_policy_violation"]
-             and t[r["record_id"]]["is_policy_violation"])
+    cat_correct = sum(
+        1 for r in results if r["category_predicted"] == t[r["record_id"]]["category_true"]
+    )
+    tp = sum(
+        1 for r in results if r["has_policy_violation"] and t[r["record_id"]]["is_policy_violation"]
+    )
+    fp = sum(
+        1
+        for r in results
+        if r["has_policy_violation"] and not t[r["record_id"]]["is_policy_violation"]
+    )
+    fn = sum(
+        1
+        for r in results
+        if not r["has_policy_violation"] and t[r["record_id"]]["is_policy_violation"]
+    )
     precision = tp / (tp + fp) if tp + fp else 1.0
     recall = tp / (tp + fn) if tp + fn else 1.0
     f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
@@ -73,8 +88,7 @@ def _score(results: list[dict], truth: list[dict]) -> dict:
         "total_cost_usd": round(sum(r["cost_usd"] for r in results), 4),
         "avg_latency_ms": round(sum(r["latency_ms"] for r in results) / n, 3),
         "tier_split": tiers,
-        "flagged_to_approval_queue": sum(1 for r in results
-                                         if r["decision"] == "approval_queue"),
+        "flagged_to_approval_queue": sum(1 for r in results if r["decision"] == "approval_queue"),
     }
 
 
@@ -83,8 +97,11 @@ def run_eval() -> dict:
     router_results = process_batch(records, ModelRouter())
     baseline_results = process_batch(records, _SingleTierRouter(cheap=FastRulesBackend()))
     return {
-        "gold_set": {"size": len(records), "seed": GOLD_SEED,
-                     "source": "generator ground truth (seed=42 dataset)"},
+        "gold_set": {
+            "size": len(records),
+            "seed": GOLD_SEED,
+            "source": "generator ground truth (seed=42 dataset)",
+        },
         "router": _score(router_results, truth),
         "single_tier_baseline": _score(baseline_results, truth),
         "notes": [
@@ -103,10 +120,14 @@ def main() -> None:
     out.mkdir(exist_ok=True)
     (out / "results.json").write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
     r, b = results["router"], results["single_tier_baseline"]
-    print(f"router:   acc={r['categorization_accuracy']:.2%} f1={r['policy_f1']:.3f} "
-          f"cost/task=${r['avg_cost_per_task_usd']:.4f} latency={r['avg_latency_ms']}ms")
-    print(f"baseline: acc={b['categorization_accuracy']:.2%} f1={b['policy_f1']:.3f} "
-          f"cost/task=${b['avg_cost_per_task_usd']:.4f} latency={b['avg_latency_ms']}ms")
+    print(
+        f"router:   acc={r['categorization_accuracy']:.2%} f1={r['policy_f1']:.3f} "
+        f"cost/task=${r['avg_cost_per_task_usd']:.4f} latency={r['avg_latency_ms']}ms"
+    )
+    print(
+        f"baseline: acc={b['categorization_accuracy']:.2%} f1={b['policy_f1']:.3f} "
+        f"cost/task=${b['avg_cost_per_task_usd']:.4f} latency={b['avg_latency_ms']}ms"
+    )
 
 
 if __name__ == "__main__":

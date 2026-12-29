@@ -10,6 +10,7 @@
 
 Runs on the user's own machine: no API key, and no charge per call.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -57,8 +58,10 @@ def system_prompt() -> str:
 
 def visible_fields(record: dict) -> dict:
     """What the model may see. Labels and labeler help are never included."""
-    return {k: record[k] for k in
-            ("record_type", "vendor", "description", "amount", "currency", "department")}
+    return {
+        k: record[k]
+        for k in ("record_type", "vendor", "description", "amount", "currency", "department")
+    }
 
 
 def build_request(model: str, record: dict) -> dict:
@@ -83,8 +86,10 @@ def request_key(request: dict) -> str:
 def ollama_send(request: dict) -> dict:
     """One call to the local Ollama server."""
     call = urllib.request.Request(
-        f"{HOST}/api/chat", data=json.dumps(request).encode(),
-        headers={"Content-Type": "application/json"})
+        f"{HOST}/api/chat",
+        data=json.dumps(request).encode(),
+        headers={"Content-Type": "application/json"},
+    )
     try:
         with urllib.request.urlopen(call, timeout=1200) as resp:
             body = json.load(resp)
@@ -95,16 +100,22 @@ def ollama_send(request: dict) -> dict:
         raise ConnectionError(f"server_{exc.code}") from exc
     except OSError as exc:
         raise ConnectionError("no_reply") from exc
-    return {"text": body["message"]["content"], "stop_reason": body.get("done_reason", "unknown"),
-            "input_tokens": body.get("prompt_eval_count", 0),
-            "output_tokens": body.get("eval_count", 0)}
+    return {
+        "text": body["message"]["content"],
+        "stop_reason": body.get("done_reason", "unknown"),
+        "input_tokens": body.get("prompt_eval_count", 0),
+        "output_tokens": body.get("eval_count", 0),
+    }
 
 
 def installed_digests() -> dict[str, str]:
     """Exact versions of the local models, for the published results."""
     with urllib.request.urlopen(f"{HOST}/api/tags", timeout=30) as resp:
-        return {m["name"]: m["digest"] for m in json.load(resp)["models"]
-                if m["name"] in (SMALL, STRONG)}
+        return {
+            m["name"]: m["digest"]
+            for m in json.load(resp)["models"]
+            if m["name"] in (SMALL, STRONG)
+        }
 
 
 class OllamaBackend:
@@ -112,8 +123,7 @@ class OllamaBackend:
         """``send=None`` replays stored replies only and never calls a model."""
         self.model, self.store, self.send = model, Path(store), send
         self.attempts, self.sleep = attempts, sleep
-        lines = (self.store.read_text(encoding="utf-8").splitlines()
-                 if self.store.exists() else [])
+        lines = self.store.read_text(encoding="utf-8").splitlines() if self.store.exists() else []
         self.saved = {r["key"]: r for r in map(json.loads, filter(None, lines))}
 
     def classify(self, record: dict) -> dict:
@@ -121,13 +131,20 @@ class OllamaBackend:
         key = request_key(request)
         reply = self.saved.get(key) or self._call(key, request, record["record_id"])
         category, unsure, problem = parse_reply(reply)
-        return {"category": category, "unsure": unsure, "problem": problem,
-                "backend": self.model, "latency_ms": reply["latency_ms"]}
+        return {
+            "category": category,
+            "unsure": unsure,
+            "problem": problem,
+            "backend": self.model,
+            "latency_ms": reply["latency_ms"],
+        }
 
     def _call(self, key: str, request: dict, record_id: str) -> dict:
         if self.send is None:
-            raise LookupError(f"No stored reply for {record_id} from {self.model}. "
-                              "Run again with --live to call the model.")
+            raise LookupError(
+                f"No stored reply for {record_id} from {self.model}. "
+                "Run again with --live to call the model."
+            )
         problem = ""
         for attempt in range(self.attempts):
             start = time.perf_counter()
@@ -136,10 +153,15 @@ class OllamaBackend:
             except ConnectionError as exc:
                 problem = str(exc)
                 if attempt + 1 < self.attempts:
-                    self.sleep(2 ** attempt)
+                    self.sleep(2**attempt)
                 continue
-            row = {"key": key, "record_id": record_id, "model": self.model, **reply,
-                   "latency_ms": round((time.perf_counter() - start) * 1000, 1)}
+            row = {
+                "key": key,
+                "record_id": record_id,
+                "model": self.model,
+                **reply,
+                "latency_ms": round((time.perf_counter() - start) * 1000, 1),
+            }
             self.store.parent.mkdir(parents=True, exist_ok=True)
             with open(self.store, "a", encoding="utf-8", newline="\n") as fh:
                 fh.write(json.dumps(row, ensure_ascii=False) + "\n")
@@ -176,5 +198,8 @@ class UnsureRouter:
         if self.strong is None or not first["unsure"]:
             return {**first, "tiers": [first["backend"]]}
         second = self.strong.classify(record)
-        return {**second, "tiers": [first["backend"], second["backend"]],
-                "latency_ms": first["latency_ms"] + second["latency_ms"]}
+        return {
+            **second,
+            "tiers": [first["backend"], second["backend"]],
+            "latency_ms": first["latency_ms"] + second["latency_ms"],
+        }
