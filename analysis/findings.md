@@ -1,13 +1,13 @@
-# Investigation findings — where the time and risk actually are
+# Where spend reviews take extra time
 
-Dataset: **10,000 synthetic records**, $18,566,688.18 of spend over 90 days (card transactions, invoices, procurement requests).
+The dataset covers **10,000 synthetic records** and $18,566,688.18 of spend over 90 days (card transactions, invoices, procurement requests).
 
 ## Manual baseline (stated assumptions)
 
-- Manual review: 6 min/record → **1,000.0 hours** ($45,000.00 at $45/h loaded).
-- Rework: 15 min per miscategorized record; 20 min chasing each missing receipt; 30 min/week following up each stuck approval.
+- At 6 minutes per record, manual review takes **1,000.0 hours** ($45,000.00 at $45/h loaded).
+- Allow 15 minutes to recode an expense, 20 minutes to request a missing receipt and 30 minutes per week to follow up on a stalled approval.
 
-## Top friction causes (sized)
+## Estimated workload by cause
 
 | Cause | Count | $ involved | Extra hours | Note |
 |---|---:|---:|---:|---|
@@ -17,6 +17,6 @@ Dataset: **10,000 synthetic records**, $18,566,688.18 of spend over 90 days (car
 | Over-policy-limit spend | 494 | $3,638,795.27 | 0.0 | spend that should have been stopped or escalated before approval |
 | Duplicate invoices (same vendor + invoice number resubmitted) | 161 | $365,260.34 | 0.0 | double-payment risk if both copies clear approval |
 
-**Totals:** 2,715 records carry at least one friction type; 1,312.2 extra hours/quarter beyond basic review; $4,004,055.61 in over-limit + duplicate spend that should never clear as-is.
+**2,715 records** have at least one issue. The estimated extra workload is **1,312.2 hours** per quarter.
 
-_Synthetic data, planted friction, ground truth known by construction — the point is the method: baseline first, causes sized, then build the fix._
+Over-limit and duplicate records total **$3,985,177.70**. A record flagged for both appears in both rows and counts once in this total. The amount measures synthetic exposure. Actual losses and savings are unknown.

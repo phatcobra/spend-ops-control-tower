@@ -13,6 +13,7 @@ These are version 1's fixed rules. The real model backend is in ``llm.py``.
 Costs are *modelled* per-task prices (documented in the README), used to
 compare routing strategies; latency is measured for real with a clock.
 """
+
 from __future__ import annotations
 
 import re
@@ -77,13 +78,14 @@ class DeepRulesBackend:
                 score += 5.0
             # amount plausibility: log-distance from the category median
             import math
+
             if amount > 0:
                 dist = abs(math.log(amount / spec["median_amount"]))
                 score += max(0.0, 3.0 - 1.6 * dist)
             if category in DEPT_PRIORS.get(record.get("department", ""), []):
                 score += 1.25
             scores[category] = score
-        best = max(scores, key=scores.get)
+        best = max(scores, key=scores.__getitem__)
         total = sum(max(0.0, s) for s in scores.values()) or 1.0
         confidence = round(max(0.05, min(0.99, scores[best] / total + 0.35)), 3)
         return best, confidence

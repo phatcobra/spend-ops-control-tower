@@ -5,8 +5,38 @@ description = "Product Operations case study: investigate spend friction, build 
 requires-python = ">=3.12"
 dependencies = []
 
-[project.optional-dependencies]
-dev = ["pytest"]
-
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[project.optional-dependencies]
+dev = [
+    "mypy>=2.5.0",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.8",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B", "SIM115"]
+
+[tool.mypy]
+python_version = "3.12"
+check_untyped_defs = true
+warn_unused_ignores = true
+files = ["spendops", "scripts", "proof"]
+
+# AWS supplies this optional library in the Lambda runtime.
+[[tool.mypy.overrides]]
+module = "boto3"
+ignore_missing_imports = true
+
+[tool.coverage.run]
+branch = true
+source = ["spendops"]
+
+[tool.coverage.report]
+show_missing = true

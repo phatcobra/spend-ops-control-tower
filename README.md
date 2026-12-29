@@ -1,40 +1,72 @@
 # Spend Ops Control Tower
 
-**A Product Operations case study: can an AI model categorize messy company expenses better than fixed rules, and is it good enough to trust?**
+[![CI](https://github.com/phatcobra/spend-ops-control-tower/actions/workflows/ci.yml/badge.svg)](https://github.com/phatcobra/spend-ops-control-tower/actions/workflows/ci.yml)
 
-> Personal project by Alex Meisel. All data is **synthetic**. No employer data and no employer claims.
+**Should an expense reviewer trust an AI-generated category?** Qwen matched 168 of 204 clear labels, compared with 65 for fixed rules. It also suggested a category for 14 of 36 unclear expenses. The recommendation is to let the model suggest a category and require a person to confirm it.
 
-## Result: a real AI model vs. fixed rules
+A Product Operations case study by Alexander Meisel. All 300 expenses are synthetic. The study uses no employer or customer data.
 
-The question: on messy expenses, does an AI model categorize better than hand-written rules?
+![Qwen matched 82% of clear expense labels and fixed rules matched 32%. Qwen referred 22 of 36 unclear cases for review.](docs/expense-evaluation.svg)
+
+[Reproduce the comparison](#quick-start) · [Inspect the final report](eval/messy/final.json) · [Read the labeling guide](docs/labeling/category-guide.md)
+
+## Results on the final test
+
+The model and rules saw the same 240 expenses. Accuracy uses the 204 with a clear label. The remaining 36 measure how often each method recognized that it needed help.
 
 | 240 final-test expenses | Fixed rules (version 1) | AI model (Qwen 3.5 4B) |
 |---|---|---|
 | Correct, of the 204 that fit a category | 65 (32%) | **168 (82%)** |
-| 95% range | 26% to 39% | 77% to 87% |
+| 95% Wilson interval | 26% to 39% | 77% to 87% |
 | Unclear expenses sent to a person, of 36 | 0 | 22 |
 | Time per expense | under 1 ms | 24 seconds on a 2014 desktop processor |
 
-The AI alone was right on 108 expenses and the rules alone on 5 (exact paired test, p < 0.0001). Full output: [eval/messy/final.json](eval/messy/final.json).
+The AI alone was right on 108 expenses and the rules alone on 5 (exact paired test, p < 0.0001). The [saved responses](eval/messy/responses.jsonl) make the comparison reproducible offline.
 
 **What the practice run changed.** On 60 separate practice expenses, the first prompt scored 35 of 49 but never once said it was unsure. Giving the model the same "No good fit" and "Can't tell" answers the human labeler had raised that to 39 of 49, and it began sending unclear expenses to a person. The prompt, settings and labels were then frozen before the final test.
 
-**Conclusion: use it to suggest, not to approve.** It handled 206 of 240 expenses without asking, and 38 of those were wrong. That is a good first draft for a person to confirm, and not good enough to run alone. Its misses also show a gap in the category list: nothing covers taxis, parking, fuel or car rental.
+**Why require a review?** Qwen returned 206 suggestions. Of those, 38 were wrong or lacked a clear label. Its errors also exposed a gap in the category list, which has no entry for taxis, parking, fuel or car rental.
 
 ### How far to trust this
 
 - **The expenses are made up.** Claude wrote all 300. This is not evidence about real company spending.
-- **One person labeled them,** working from plain-English descriptions Claude wrote. The model saw only the raw card text. On 30 repeats, all 30 labels matched.
+- **One person labeled them** using plain-English descriptions Claude wrote. The model saw the transaction fields without the descriptions used for labeling. On 30 repeats, all 30 labels matched.
 - **Some labels are debatable or look like slips,** such as a recruiter's placement fee marked as software. They were left alone after scoring, along with two pairs of similar expenses labeled differently.
 - **The rules were not designed for text this messy,** so some AI advantage was expected.
 - **A larger model was dropped.** Gemma 4 12B was planned as a second opinion but took about 10 minutes per expense on this computer.
-- **Built with Claude as a coding assistant.**
+- **AI assistance.** Claude helped generate the expenses and build the original project. Codex helped review the code, add tests and prepare the repository.
 
-Reproduce the score from the saved answers, with no model installed: `python -m spendops.messy_eval --split final`
+## Quick start
 
-## Version 1: rules-based case study
+Use Python 3.12. The replay and the rules dashboard run offline with the Python standard library. No model, cloud account or API key is required.
 
-Version 1 uses no AI. Both router tiers are fixed rules, and its costs are assumed prices.
+```sh
+git clone https://github.com/phatcobra/spend-ops-control-tower.git
+cd spend-ops-control-tower
+python -m spendops.messy_eval --split final
+```
+
+The replay should report **65/204** for rules and **168/204** for Qwen. It reads saved responses, checks the frozen prompt and labels, then writes the report to `eval/messy/final.json`. Rule execution times vary by machine.
+
+To rebuild the separate rules dashboard, run `python scripts/run_all.py` and open `dashboard/index.html`. To check intake decisions locally, run `python proof/check_deployment.py --local`.
+
+## Tests and development
+
+Install [uv](https://docs.astral.sh/uv/) and run the following commands from the repository root. The development tools are pinned in [uv.lock](uv.lock).
+
+```sh
+uv sync --locked --extra dev --no-install-project
+uv run --no-sync ruff check .
+uv run --no-sync ruff format --check .
+uv run --no-sync mypy spendops scripts proof
+uv run --no-sync python -m pytest -q --cov=spendops --cov-branch --cov-report=term-missing --cov-fail-under=80
+```
+
+[GitHub Actions](.github/workflows/ci.yml) also checks the saved comparison, rebuilds the dashboard and runs the intake handler locally. Each successful run includes a downloadable XML coverage report. See the [contribution guide](CONTRIBUTING.md) for regression tests and benchmark conventions.
+
+## Version 1 rules-based case study
+
+The original workflow uses two tiers of fixed rules. Its cost assumptions are $0.0002 per first-tier case and $0.002 per second-tier case.
 
 - **Data:** 10,000 generated records with planted problems, so the totals describe the generator and not a real company.
 - **Found:** 2,715 records (27%) had a planted problem. Stuck approvals were the largest group (941). See [analysis/findings.md](analysis/findings.md).
@@ -56,31 +88,17 @@ flowchart LR
 
 The AI model is tested on its own and is not yet connected to the policy checks.
 
-## Run it locally (no API keys, stdlib only)
-
-```bash
-git clone https://github.com/phatcobra/spend-ops-control-tower
-cd spend-ops-control-tower
-python scripts/run_all.py        # generate -> analyze -> eval -> dashboard
-python -m pytest                 # 42 tests (dev: pip install pytest)
-python proof/check_deployment.py --local   # executes the Lambda handler in-process
-```
-
-Then open `dashboard/index.html`. Everything here runs offline and gives the same results every time.
-
 ## How the version 1 rules router decides
 
 Routing signals are observable *before* classification: unknown/ambiguous vendor, generic description, amount > $5,000, or a procurement commitment → strong tier; everything else → cheap tier. On the gold set that split was **136 cheap / 64 strong**. Each decision logs tier, backend, modelled cost, measured latency and confidence ([spendops/router.py](spendops/router.py)).
 
-## Run the AI model yourself
+## Optional live model run
 
-Install [Ollama](https://ollama.com), run `ollama pull qwen3.5:4b`, then `python -m spendops.messy_eval --split dev --live`. Saved answers are reused, so delete `eval/messy/responses.jsonl` first to make the model answer again. It runs on your own computer with no API key.
+To try the practice split from scratch, use a separate clone so the original responses remain intact. Install [Ollama](https://ollama.com), download the model with `ollama pull qwen3.5:4b` and start Ollama. In the separate clone, rename `eval/messy/responses.jsonl` to `responses.original.jsonl` in the same directory. Run `python -m spendops.messy_eval --split dev --live`. The program saves each response and reuses matching responses on later runs.
 
-## Deploy (AWS)
+## Deployment status
 
-`template.yaml` is a SAM template mirroring [aws-operations-poc](https://github.com/phatcobra/aws-operations-poc): Lambda intake function, hourly EventBridge schedule, DynamoDB evidence table, CloudWatch dashboard + stale-heartbeat alarm, no IAM resources created (pre-provisioned runtime role passed as a parameter). `.github/workflows/deploy.yml` is a manual OIDC deploy in the same pattern as the POC.
-
-**Deploy status — honest version:** the stack is deploy-ready but **not yet live**. Two blockers, both verified on 2026-12-17: (1) this VM's stored AWS credentials are rejected by STS (`InvalidClientTokenId`), so no direct deploy from here; (2) the POC's GitHub OIDC deploy role trust is scoped to `repo:phatcobra/aws-operations-poc` and must be extended to this repo before the deploy workflow can assume it. What *is* proven: the exact handler code passes the local proof (`proof/check_deployment.py --local` → PASS), and CI runs tests + the full pipeline + that proof on every push. `python proof/check_deployment.py --live` will verify the real function the moment a deploy lands.
+The AWS SAM template defines a Lambda intake function, an EventBridge schedule, a DynamoDB evidence table and CloudWatch monitoring. CI exercises the handler locally. **No live AWS deployment has been verified.** The optional manual workflow requires an authorized AWS role for this repository. See [deployment notes](docs/DEPLOY.md).
 
 ## Layout
 
@@ -98,3 +116,7 @@ Install [Ollama](https://ollama.com), run `ollama pull qwen3.5:4b`, then `python
 | `template.yaml` | SAM template (Lambda, EventBridge, DynamoDB, CloudWatch) |
 | `proof/check_deployment.py` | Local and live deployment proof |
 | `tests/` | Generator determinism, policy, router, eval reproducibility |
+
+## License
+
+Published for portfolio review. All rights reserved. See [LICENSE](LICENSE).

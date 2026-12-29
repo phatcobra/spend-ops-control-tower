@@ -6,12 +6,20 @@ from spendops.router import ModelRouter, difficulty_signals
 
 def easy_record():
     return {
-        "record_id": "E-1", "record_type": "card_transaction", "vendor": "Staples",
-        "description": "paper toner supplies", "amount": 60.0, "currency": "USD",
+        "record_id": "E-1",
+        "record_type": "card_transaction",
+        "vendor": "Staples",
+        "description": "paper toner supplies",
+        "amount": 60.0,
+        "currency": "USD",
         "category_recorded": "Office Supplies",
-        "submitted_at": "2026-11-01T10:00:00+00:00", "department": "Operations",
-        "submitter": "EMP-001", "receipt_attached": True,
-        "approval_step": "manager", "status": "pending", "days_in_approval": 1.0,
+        "submitted_at": "2026-11-01T10:00:00+00:00",
+        "department": "Operations",
+        "submitter": "EMP-001",
+        "receipt_attached": True,
+        "approval_step": "manager",
+        "status": "pending",
+        "days_in_approval": 1.0,
         "invoice_number": None,
     }
 
@@ -55,13 +63,14 @@ def test_eval_reproducible_and_router_beats_baseline_accuracy():
     second = run_eval()
     for key in ("categorization_accuracy", "policy_f1", "avg_cost_per_task_usd"):
         assert first["router"][key] == second["router"][key]
-    assert (first["router"]["categorization_accuracy"]
-            >= first["single_tier_baseline"]["categorization_accuracy"])
+    assert (
+        first["router"]["categorization_accuracy"]
+        >= first["single_tier_baseline"]["categorization_accuracy"]
+    )
 
 
 def test_pipeline_on_generated_batch_shape():
     records, _truth = generate(100, seed=42)
     results = process_batch(records)
     assert len(results) == 100
-    assert all(r["decision"] in ("approval_queue", "auto_approve_eligible")
-               for r in results)
+    assert all(r["decision"] in ("approval_queue", "auto_approve_eligible") for r in results)

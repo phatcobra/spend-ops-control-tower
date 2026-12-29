@@ -15,21 +15,27 @@ like a real gold set an operations team would label by hand.
 
 Run:  python -m spendops.generator --count 10000 --out data/
 """
+
 from __future__ import annotations
 
 import argparse
 import json
 import math
 import random
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from .catalog import (AMBIGUOUS_VENDORS, APPROVAL_STEPS, CATEGORIES,
-                      DEPARTMENTS, GENERIC_DESCRIPTIONS, RECEIPT_REQUIRED_ABOVE)
+from .catalog import (
+    AMBIGUOUS_VENDORS,
+    APPROVAL_STEPS,
+    CATEGORIES,
+    DEPARTMENTS,
+    GENERIC_DESCRIPTIONS,
+    RECEIPT_REQUIRED_ABOVE,
+)
 
-RECORD_TYPES = (["card_transaction"] * 60 + ["invoice"] * 25
-                + ["procurement_request"] * 15)
-BASE_TIME = datetime(2026, 9, 1, tzinfo=timezone.utc)
+RECORD_TYPES = ["card_transaction"] * 60 + ["invoice"] * 25 + ["procurement_request"] * 15
+BASE_TIME = datetime(2026, 9, 1, tzinfo=UTC)
 
 
 def _amount(rng: random.Random, median: float) -> float:
@@ -41,15 +47,14 @@ def generate(count: int = 10000, seed: int = 42):
     rng = random.Random(seed)
     categories = list(CATEGORIES)
     records, truth = [], []
-    invoice_pool = []  # (vendor, amount, invoice_number) eligible for duplication
+    invoice_pool: list[tuple[str, float, str]] = []  # vendor, amount, invoice number
 
     for i in range(count):
         record_type = rng.choice(RECORD_TYPES)
         category = rng.choice(categories)
         spec = CATEGORIES[category]
         rid = f"REC-{i + 1:05d}"
-        submitted = BASE_TIME + timedelta(days=rng.uniform(0, 90),
-                                          hours=rng.uniform(0, 12))
+        submitted = BASE_TIME + timedelta(days=rng.uniform(0, 90), hours=rng.uniform(0, 12))
         amount = _amount(rng, spec["median_amount"])
         department = rng.choice(DEPARTMENTS)
         submitter = f"EMP-{rng.randint(1, 240):03d}"
@@ -105,9 +110,6 @@ def generate(count: int = 10000, seed: int = 42):
                 violation_types.append("duplicate")
             else:
                 invoice_pool.append((vendor, amount, invoice_number))
-
-        if violation_types:
-            pass  # a violation is a violation regardless of approval state
 
         record = {
             "record_id": rid,

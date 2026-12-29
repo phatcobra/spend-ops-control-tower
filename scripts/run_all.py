@@ -1,4 +1,5 @@
 """Run the whole case study end to end: generate -> analyze -> eval -> dashboard."""
+
 import subprocess
 import sys
 from pathlib import Path

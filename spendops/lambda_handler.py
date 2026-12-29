@@ -12,6 +12,7 @@ Two invocation shapes:
 Locally (no AWS), import and call ``handler(event, None)`` directly; the
 DynamoDB write is skipped when boto3 or TABLE_NAME is absent.
 """
+
 from __future__ import annotations
 
 import json
@@ -32,21 +33,26 @@ def _persist_evidence(summary: dict) -> str:
     except ImportError:
         return "skipped-no-boto3"
     table = boto3.resource("dynamodb").Table(table_name)
-    table.put_item(Item={
-        "run_id": summary["run_id"],
-        "timestamp": summary["timestamp"],
-        "processed": summary["processed"],
-        "flagged": summary["flagged"],
-        "total_cost_usd": str(summary["total_cost_usd"]),
-    })
+    table.put_item(
+        Item={
+            "run_id": summary["run_id"],
+            "timestamp": summary["timestamp"],
+            "processed": summary["processed"],
+            "flagged": summary["flagged"],
+            "total_cost_usd": str(summary["total_cost_usd"]),
+        }
+    )
     return "written"
 
 
 def handler(event, context=None):
     event = event or {}
-    records = event.get("records") or ([event["record"]] if event.get("record") else None)
     mode = "intake"
-    if records is None:
+    if "records" in event:
+        records = event["records"]
+    elif "record" in event:
+        records = [event["record"]]
+    else:
         mode = "scheduled_sample"
         records, _truth = generate(25, seed=7)
 
@@ -57,8 +63,9 @@ def handler(event, context=None):
         "mode": mode,
         "processed": len(results),
         "flagged": sum(1 for r in results if r["decision"] == "approval_queue"),
-        "auto_approve_eligible": sum(1 for r in results
-                                     if r["decision"] == "auto_approve_eligible"),
+        "auto_approve_eligible": sum(
+            1 for r in results if r["decision"] == "auto_approve_eligible"
+        ),
         "total_cost_usd": round(sum(r["cost_usd"] for r in results), 6),
     }
     if mode == "scheduled_sample":
