@@ -84,6 +84,15 @@ The original workflow uses two tiers of fixed rules. Its cost assumptions are $0
 - **Known flaws:** easy records contain the answer's keywords, hard records have a randomly assigned category, and some duplicate invoices carry the wrong label. Those flaws are why the test above uses new data.
 - [Open the 200-case rules dashboard](https://phatcobra.github.io/spend-ops-control-tower/) or inspect the [static HTML](dashboard/index.html).
 
+**How to verify the sample.** The [expense simulation](spendops/generator.py) uses Python's
+`random.Random` with two independent integer seeds. Seed 42 produces the 10,000 records
+and labels. Seed 123 selects 200 matched pairs without replacement. [Regression tests](tests/test_generator.py)
+check the full ordered data and the sample against SHA-256 digests recorded before the refactor.
+The [report check](tests/test_router_eval.py) compares every published field except elapsed time.
+
+The predictability flagged by Bandit B311 is deliberate in this simulation. Never use this
+generator for secrets, real payment identifiers or security decisions.
+
 ```mermaid
 flowchart LR
     A[Expense] --> B{Categorize}

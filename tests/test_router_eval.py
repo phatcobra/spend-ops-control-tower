@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 from spendops.evaluate import gold_set, run_eval
 from spendops.generator import generate
 from spendops.pipeline import process_batch
@@ -67,6 +70,16 @@ def test_eval_reproducible_and_router_beats_baseline_accuracy():
         first["router"]["categorization_accuracy"]
         >= first["single_tier_baseline"]["categorization_accuracy"]
     )
+
+
+def test_reproduces_the_published_rules_report_except_measured_timing():
+    saved = Path(__file__).resolve().parents[1] / "eval" / "results.json"
+    expected = json.loads(saved.read_text(encoding="utf-8"))
+    actual = run_eval()
+    for strategy in ("router", "single_tier_baseline"):
+        assert actual[strategy].pop("avg_latency_ms") >= 0
+        expected[strategy].pop("avg_latency_ms")
+    assert actual == expected
 
 
 def test_pipeline_on_generated_batch_shape():

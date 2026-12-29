@@ -38,8 +38,35 @@ RECORD_TYPES = ["card_transaction"] * 60 + ["invoice"] * 25 + ["procurement_requ
 BASE_TIME = datetime(2026, 9, 1, tzinfo=UTC)
 
 
-def _amount(rng: random.Random, median: float) -> float:
-    return round(max(5.0, rng.lognormvariate(math.log(median), 0.65)), 2)
+class ExpenseSimulation(random.Random):
+    """Predictable draws for the synthetic expense study only.
+
+    Every stream must start from a recorded integer. Never use these draws
+    for credentials, security decisions or real payment identifiers.
+    """
+
+    def __init__(self, seed: int) -> None:
+        super().__init__(seed)
+
+    def seed(self, a: object = None, version: int = 2) -> None:
+        # Random normally accepts None and seeds from the OS or current time.
+        if type(a) is not int:
+            raise TypeError("An explicit integer simulation seed is required")
+        super().seed(a, version)
+
+    def amount(self, median: float) -> float:
+        """Draw the original study's lognormal dollar amount with a $5 floor."""
+        return round(max(5.0, self.lognormvariate(math.log(median), 0.65)), 2)
+
+    def sample_labeled(
+        self, records: list[dict], labels: list[dict], size: int
+    ) -> tuple[list[dict], list[dict]]:
+        """Sample without replacement, rejecting mismatched labels before drawing."""
+        for record, label in zip(records, labels, strict=True):
+            if record["record_id"] != label["record_id"]:
+                raise ValueError("Expense records and labels are out of order")
+        indices = self.sample(range(len(records)), size)
+        return [records[i] for i in indices], [labels[i] for i in indices]
 
 
 def generate(count: int = 10000, seed: int = 42):
@@ -47,7 +74,7 @@ def generate(count: int = 10000, seed: int = 42):
 
     These public fixture IDs and amounts require repeatability, never secrecy.
     """
-    rng = random.Random(seed)
+    rng = ExpenseSimulation(seed)
     categories = list(CATEGORIES)
     records, truth = [], []
     invoice_pool: list[tuple[str, float, str]] = []  # vendor, amount, invoice number
@@ -58,7 +85,7 @@ def generate(count: int = 10000, seed: int = 42):
         spec = CATEGORIES[category]
         rid = f"REC-{i + 1:05d}"
         submitted = BASE_TIME + timedelta(days=rng.uniform(0, 90), hours=rng.uniform(0, 12))
-        amount = _amount(rng, spec["median_amount"])
+        amount = rng.amount(spec["median_amount"])
         department = rng.choice(DEPARTMENTS)
         submitter = f"EMP-{rng.randint(1, 240):03d}"
 

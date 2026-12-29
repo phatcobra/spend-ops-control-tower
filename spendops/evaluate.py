@@ -15,12 +15,11 @@ Run:  python -m spendops.evaluate
 from __future__ import annotations
 
 import json
-import random
 from collections import Counter
 from pathlib import Path
 
 from .backends import FastRulesBackend
-from .generator import generate
+from .generator import ExpenseSimulation, generate
 from .pipeline import process_batch
 from .router import ModelRouter
 
@@ -30,10 +29,9 @@ GOLD_SIZE = 200
 
 def gold_set(size: int = GOLD_SIZE, seed: int = GOLD_SEED):
     """Recreate the published sample indices. This is a reproducible simulation."""
+    sampler = ExpenseSimulation(seed)
     records, truth = generate(10000, seed=42)
-    rng = random.Random(seed)
-    idx = rng.sample(range(len(records)), size)
-    return [records[i] for i in idx], [truth[i] for i in idx]
+    return sampler.sample_labeled(records, truth, size)
 
 
 class _SingleTierRouter(ModelRouter):
