@@ -29,3 +29,13 @@ synthetic example can usually be discussed in a regular issue. Follow the
 The local replay needs no cloud credentials. Leave `TABLE_NAME` unset during
 local checks. Keep optional AWS configuration in the designated GitHub
 environment described in the [deployment guide](docs/DEPLOY.md).
+
+## Reproducibility and data boundaries
+
+The public generator and sample selection use fixed pseudorandom seeds to
+reproduce the published fictional expenses and case order. Anyone can predict
+those values. Never use them for tokens, credentials or real identifiers.
+
+Keep real inputs outside the checkout. Ignore rules cover additional raw data,
+receipts and local response copies. Git can still track changes to existing
+fixtures. Review the staged diff, including any reports, before publishing.

@@ -31,12 +31,31 @@ the target account before proceeding.
    deploy this stack and pass the execution role. The execution role needs
    access to the function logs and evidence table. Keep account identifiers
    and credentials out of issues, commits and public logs.
-3. Set the `AWS_REGION` environment variable in GitHub Actions if the default
+3. Supply three more environment secrets for the target region.
+
+   | GitHub environment secret | Required value |
+   |---|---|
+   | `AWS_EVIDENCE_KEY_ARN` | ARN of an existing symmetric customer-managed KMS key for the table, log group and Lambda configuration |
+   | `AWS_PRIVATE_SUBNET_IDS` | Comma-separated private subnet IDs without spaces, preferably in two availability zones |
+   | `AWS_INTAKE_SECURITY_GROUP_ID` | Security group in that VPC allowing required outbound traffic to DynamoDB |
+
+   Verify key permissions for each service and the deployment and runtime roles.
+   Include the regional CloudWatch Logs service in the key policy. Ensure the
+   Lambda role can manage its network interfaces and reach the table via a
+   [DynamoDB gateway endpoint](https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-ddb.html)
+   or another approved route. The stack references these resources without
+   creating them. Review the [Lambda VPC requirements](https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc.html).
+   The table enables point-in-time recovery. Budget for backups and KMS usage.
+4. Set the `AWS_REGION` environment variable in GitHub Actions if the default
    `us-east-2` is unsuitable. Review the fixed resource names and check for an
    existing stack. The workflow applies changes without another confirmation.
-4. When authorized, manually run **Deploy (AWS, OIDC)** on `main`. Missing role
+5. When authorized, manually run **Deploy (AWS, OIDC)** on `main`. Missing
    configuration stops the workflow before cloud authentication. The job tests
-   the code, runs SAM and calls the live proof with two synthetic purchases.
+   the code, stages only tracked Python sources in `.lambda/spendops/` with
+   `git archive`, runs SAM and calls the live proof with two synthetic purchases.
+   The manual job uses the locked `deploy` extra for the AWS SDK. The live proof
+   reads the response in memory. It accepts a function name and region and makes
+   a single synchronous invocation with retries disabled.
    Look for `LIVE PROOF: PASS`. This checks intake decisions only. Verify
    scheduling, evidence writes and alerts separately.
 

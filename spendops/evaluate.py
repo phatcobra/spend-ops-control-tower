@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import random
+from collections import Counter
 from pathlib import Path
 
 from .backends import FastRulesBackend
@@ -28,6 +29,7 @@ GOLD_SIZE = 200
 
 
 def gold_set(size: int = GOLD_SIZE, seed: int = GOLD_SEED):
+    """Recreate the published sample indices. This is a reproducible simulation."""
     records, truth = generate(10000, seed=42)
     rng = random.Random(seed)
     idx = rng.sample(range(len(records)), size)
@@ -53,41 +55,38 @@ class _SingleTierRouter(ModelRouter):
         }
 
 
+def _policy_scores(results: list[dict], labels: dict[str, dict]) -> dict[str, float]:
+    decisions = Counter(
+        (record["has_policy_violation"], labels[record["record_id"]]["is_policy_violation"])
+        for record in results
+    )
+    tp, fp, fn = decisions[True, True], decisions[True, False], decisions[False, True]
+    precision = tp / (tp + fp) if tp + fp else 1.0
+    recall = tp / (tp + fn) if tp + fn else 1.0
+    f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
+    return {
+        "policy_precision": round(precision, 4),
+        "policy_recall": round(recall, 4),
+        "policy_f1": round(f1, 4),
+    }
+
+
 def _score(results: list[dict], truth: list[dict]) -> dict:
     t = {x["record_id"]: x for x in truth}
     n = len(results)
     cat_correct = sum(
         1 for r in results if r["category_predicted"] == t[r["record_id"]]["category_true"]
     )
-    tp = sum(
-        1 for r in results if r["has_policy_violation"] and t[r["record_id"]]["is_policy_violation"]
-    )
-    fp = sum(
-        1
-        for r in results
-        if r["has_policy_violation"] and not t[r["record_id"]]["is_policy_violation"]
-    )
-    fn = sum(
-        1
-        for r in results
-        if not r["has_policy_violation"] and t[r["record_id"]]["is_policy_violation"]
-    )
-    precision = tp / (tp + fp) if tp + fp else 1.0
-    recall = tp / (tp + fn) if tp + fn else 1.0
-    f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
-    tiers: dict[str, int] = {}
-    for r in results:
-        tiers[r["tier"]] = tiers.get(r["tier"], 0) + 1
+    tiers = Counter(r["tier"] for r in results)
+    total_cost = sum(r["cost_usd"] for r in results)
     return {
         "cases": n,
         "categorization_accuracy": round(cat_correct / n, 4),
-        "policy_precision": round(precision, 4),
-        "policy_recall": round(recall, 4),
-        "policy_f1": round(f1, 4),
-        "avg_cost_per_task_usd": round(sum(r["cost_usd"] for r in results) / n, 6),
-        "total_cost_usd": round(sum(r["cost_usd"] for r in results), 4),
+        **_policy_scores(results, t),
+        "avg_cost_per_task_usd": round(total_cost / n, 6),
+        "total_cost_usd": round(total_cost, 4),
         "avg_latency_ms": round(sum(r["latency_ms"] for r in results) / n, 3),
-        "tier_split": tiers,
+        "tier_split": dict(tiers),
         "flagged_to_approval_queue": sum(1 for r in results if r["decision"] == "approval_queue"),
     }
 

@@ -21,13 +21,7 @@ LOADED_HOURLY_RATE_USD = 45.0  # blended finance/ops time
 STUCK_THRESHOLD_DAYS = 5.0
 
 
-def analyze(records: list[dict], truth: list[dict]) -> dict:
-    t = {x["record_id"]: x for x in truth}
-    n = len(records)
-
-    stuck = [r for r in records if t[r["record_id"]]["is_stuck"]]
-    miscat = [r for r in records if t[r["record_id"]]["is_miscategorized"]]
-    dupes = [r for r in records if t[r["record_id"]]["is_duplicate"]]
+def _policy_exposure(records: list[dict], t: dict[str, dict]) -> tuple[float, dict[str, dict]]:
     violations = [r for r in records if t[r["record_id"]]["is_policy_violation"]]
     # Per-cause totals overlap. Count each flagged record once in the combined exposure.
     at_risk = sum(
@@ -43,6 +37,21 @@ def analyze(records: list[dict], truth: list[dict]) -> dict:
             d["count"] += 1
             d["dollars"] += r["amount"]
 
+    return at_risk, by_type
+
+
+def _has_friction(label: dict) -> bool:
+    return label["is_policy_violation"] or label["is_stuck"] or label["is_miscategorized"]
+
+
+def analyze(records: list[dict], truth: list[dict]) -> dict:
+    t = {x["record_id"]: x for x in truth}
+    n = len(records)
+
+    stuck = [r for r in records if t[r["record_id"]]["is_stuck"]]
+    miscat = [r for r in records if t[r["record_id"]]["is_miscategorized"]]
+    dupes = [r for r in records if t[r["record_id"]]["is_duplicate"]]
+    at_risk, by_type = _policy_exposure(records, t)
     stuck_hours = (
         sum(FOLLOWUP_MINUTES_PER_STUCK_PER_WEEK * (r["days_in_approval"] / 7.0) for r in stuck)
         / 60.0
@@ -116,11 +125,7 @@ def analyze(records: list[dict], truth: list[dict]) -> dict:
         },
         "friction_causes": causes,
         "friction_totals": {
-            "records_with_any_friction": sum(
-                1
-                for x in truth
-                if x["is_policy_violation"] or x["is_stuck"] or x["is_miscategorized"]
-            ),
+            "records_with_any_friction": sum(map(_has_friction, truth)),
             "extra_hours_beyond_review": round(stuck_hours + miscat_hours + receipt_hours, 1),
             "dollars_at_risk": round(at_risk, 2),
         },

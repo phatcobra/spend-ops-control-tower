@@ -2,6 +2,7 @@
 
 import json
 import socket
+from unittest.mock import MagicMock
 
 import pytest
 
@@ -26,6 +27,93 @@ def no_network(monkeypatch):
         raise AssertionError("test tried to use the network")
 
     monkeypatch.setattr(socket.socket, "connect", refuse)
+
+
+@pytest.mark.parametrize(
+    "origin",
+    [
+        "file:///etc/passwd",
+        "https://localhost:443",
+        "http://example.org:11434",
+        "http://localhost:80@host:80",
+        "http://127.0.0.1:11434/path",
+        "http://localhost:80?q=1",
+        "http://[::1]:65536",
+        "http://127.0.0.1:0",
+        "http://127.0.0.1:11434\n",
+    ],
+)
+def test_reject_origin_before_connection(monkeypatch, origin):
+    connection = MagicMock()
+    monkeypatch.setattr(llm, "HOST", origin)
+    monkeypatch.setattr(llm, "HTTPConnection", connection)
+    with pytest.raises(SystemExit, match="loopback"):
+        llm.ollama_send({})
+    with pytest.raises(SystemExit, match="loopback"):
+        llm.installed_digests()
+    connection.assert_not_called()
+
+
+@pytest.fixture
+def local_server(monkeypatch):
+    connection = MagicMock()
+    monkeypatch.setattr(llm, "HOST", "http://localhost:11434/")
+    monkeypatch.setattr(llm, "HTTPConnection", connection)
+    response = connection.return_value.getresponse.return_value.__enter__.return_value
+    response.status = 200
+    return connection, response
+
+
+def test_requests_stay_on_loopback_and_use_fixed_paths(local_server, monkeypatch):
+    connection, response = local_server
+    response.read.return_value = b'{"message":{"content":"sample"},"done_reason":"stop"}'
+    assert llm.ollama_send({})["text"] == "sample"
+    connection.assert_called_once_with("127.0.0.1", 11434, timeout=1200)
+    assert connection.return_value.request.call_args.args[:2] == ("POST", "/api/chat")
+    monkeypatch.setattr(llm, "HOST", "http://[::1]:8080")
+    response.read.return_value = json.dumps(
+        {"models": [{"name": llm.SMALL, "digest": "sample"}]}
+    ).encode()
+    assert llm.installed_digests() == {llm.SMALL: "sample"}
+    connection.assert_called_with("::1", 8080, timeout=30)
+    connection.return_value.request.assert_called_with("GET", "/api/tags")
+    assert connection.return_value.close.call_count == 2
+
+
+@pytest.mark.parametrize("status", [302, 307, 401, 500])
+def test_http_errors_do_not_follow_redirects_or_reveal_body(local_server, status):
+    connection, response = local_server
+    response.status = status
+    response.read.return_value = b"private"
+    with pytest.raises(ConnectionError if status == 500 else SystemExit) as failure:
+        llm.ollama_send({})
+    assert "private" not in str(failure.value)
+    response.read.assert_not_called()
+    assert connection.return_value.request.call_count == 1
+    connection.return_value.close.assert_called_once()
+
+
+@pytest.mark.parametrize("payload", [b"bad", b"[]", b"{}", b'{"message":{"content":null}}'])
+def test_bad_ollama_envelope(local_server, payload):
+    _, response = local_server
+    response.read.return_value = payload
+    with pytest.raises(ConnectionError, match="invalid_reply"):
+        llm.ollama_send({})
+
+
+def test_large_reply_is_bounded(local_server, monkeypatch):
+    _, response = local_server
+    monkeypatch.setattr(llm, "MAX_RESPONSE_BYTES", 8)
+    response.read.return_value = b"123456789"
+    with pytest.raises(ConnectionError, match="oversized_reply"):
+        llm.installed_digests()
+    response.read.assert_called_once_with(9)
+
+
+def test_score_rejects_duplicate_missing_or_unpaired_records():
+    for records, results in [([REC], {}), ([REC, REC], {"T-1": {}}), ([REC], {"other": {}})]:
+        with pytest.raises(ValueError, match="unique expense"):
+            messy_eval.score(records, results, {"T-1": "Marketing"})
 
 
 def reply(answer="Marketing", stop="stop", text=None):
