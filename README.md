@@ -2,15 +2,20 @@
 
 [![CI](https://github.com/phatcobra/spend-ops-control-tower/actions/workflows/ci.yml/badge.svg)](https://github.com/phatcobra/spend-ops-control-tower/actions/workflows/ci.yml)
 
-**Should an expense reviewer trust an AI-generated category?** Qwen matched 168 of 204 clear labels, compared with 65 for fixed rules. It also suggested a category for 14 of 36 unclear expenses. The recommendation is to let the model suggest a category and require a person to confirm it.
+**Should a reviewer accept an AI-generated expense category automatically?** Keep a person in the loop. Qwen suggested 206 categories, and 38 were wrong or lacked a clear label.
 
-A Product Operations case study by Alexander Meisel. All 300 expenses are synthetic. The study uses no employer or customer data.
+A Product Operations case study by Alexander Meisel using 300 synthetic expenses and no employer or customer data.
+
+## The study in 30 seconds
+
+- **Design.** The first 60 practice cases guided prompt changes. Qwen 3.5 4B and fixed rules then took the same final test on the remaining **240 of 300** expenses.
+- **Result.** Qwen matched 168 of 204 clear labels. The rules matched 65. Qwen sent 22 of 36 unclear expenses to a person and guessed a category on the remaining 14.
+- **Reproduce it.** [Replay the 240-case test](#quick-start) from saved replies with Python alone or inspect the [final report](eval/messy/final.json).
+- **Earlier study.** The [rules dashboard](https://phatcobra.github.io/spend-ops-control-tower/) compares one-tier and two-tier rules on **200 separate cases**. The Qwen results appear below.
 
 ![Qwen matched 82% of clear expense labels and fixed rules matched 32%. Qwen referred 22 of 36 unclear cases for review.](docs/expense-evaluation.svg)
 
-[Reproduce the comparison](#quick-start) · [Inspect the final report](eval/messy/final.json) · [Read the labeling guide](docs/labeling/category-guide.md)
-
-For the earlier, separate 200-case comparison of two rules routers, [open the rules dashboard](https://phatcobra.github.io/spend-ops-control-tower/).
+[Read the labeling guide](docs/labeling/category-guide.md)
 
 ## Results on the final test
 
@@ -98,11 +103,13 @@ Routing signals are observable *before* classification: unknown/ambiguous vendor
 
 ## Optional live model run
 
+Use only fictional inputs. If you set `SPENDOPS_OLLAMA_URL`, use HTTP with a port on `127.0.0.1`, `localhost` or `[::1]`. The client connects directly to loopback, refuses redirects and caps response sizes at 1 MiB. The offline replay skips the connection entirely.
+
 To try the practice split from scratch, use a separate clone so the original responses remain intact. Install [Ollama](https://ollama.com), download the model with `ollama pull qwen3.5:4b` and start Ollama. In the separate clone, rename `eval/messy/responses.jsonl` to `responses.original.jsonl` in the same directory. Run `python -m spendops.messy_eval --split dev --live`. The program saves each response and reuses matching responses on later runs.
 
 ## Deployment status
 
-The AWS SAM template defines a Lambda intake function, an EventBridge schedule, a DynamoDB evidence table and CloudWatch monitoring. CI exercises the handler locally. **No live AWS deployment has been verified.** The separate AWS workflow requires a manual launch on `main` and configured deployment and runtime roles. See [deployment notes](docs/DEPLOY.md).
+The AWS SAM template defines a Lambda intake function, an EventBridge schedule, a DynamoDB evidence table and CloudWatch monitoring. CI exercises the handler locally. **No live AWS deployment has been verified.** The separate AWS workflow requires a manual launch on `main`, configured roles, an encryption key and private networking. See [deployment notes](docs/DEPLOY.md).
 
 ## Layout
 

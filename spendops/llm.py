@@ -16,9 +16,9 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import time
-import urllib.error
-import urllib.request
+from http.client import HTTPConnection, HTTPException
 from pathlib import Path
 
 from .catalog import CATEGORIES
@@ -83,25 +83,62 @@ def request_key(request: dict) -> str:
     return hashlib.sha256(json.dumps(request, sort_keys=True).encode()).hexdigest()
 
 
+MAX_RESPONSE_BYTES = 1024 * 1024
+
+
+def _loopback(url: str) -> tuple[str, int]:
+    """Accept only a literal local origin. Do not resolve even localhost via DNS."""
+    match = re.fullmatch(r"http://(localhost|127\.0\.0\.1|\[::1\]):([0-9]{1,5})/?", url)
+    if not match or not 1 <= int(match[2]) <= 65535:
+        raise SystemExit("SPENDOPS_OLLAMA_URL must be a loopback HTTP origin with a valid port.")
+    return ("::1" if match[1] == "[::1]" else "127.0.0.1"), int(match[2])
+
+
+def _local_json(request: dict | None = None) -> dict:
+    """Direct socket to loopback only. No HTTP proxies or redirects."""
+    host, port = _loopback(HOST)
+    conn = HTTPConnection(host, port, timeout=30 if request is None else 1200)
+    try:
+        if request is None:
+            conn.request("GET", "/api/tags")
+        else:
+            conn.request(
+                "POST",
+                "/api/chat",
+                json.dumps(request).encode(),
+                {"Content-Type": "application/json"},
+            )
+        with conn.getresponse() as response:
+            if response.status >= 500:
+                raise ConnectionError(f"server_{response.status}")
+            if response.status != 200:
+                raise SystemExit(f"Ollama refused the request (HTTP {response.status}).")
+            raw = response.read(MAX_RESPONSE_BYTES + 1)
+    except ConnectionError:
+        raise
+    except (OSError, HTTPException) as exc:
+        raise ConnectionError("no_reply") from exc
+    finally:
+        conn.close()
+    if len(raw) > MAX_RESPONSE_BYTES:
+        raise ConnectionError("oversized_reply")
+    try:
+        body = json.loads(raw)
+    except (ValueError, RecursionError):
+        raise ConnectionError("invalid_reply") from None
+    if not isinstance(body, dict):
+        raise ConnectionError("invalid_reply")
+    return body
+
+
 def ollama_send(request: dict) -> dict:
     """One call to the local Ollama server."""
-    call = urllib.request.Request(
-        f"{HOST}/api/chat",
-        data=json.dumps(request).encode(),
-        headers={"Content-Type": "application/json"},
-    )
-    try:
-        with urllib.request.urlopen(call, timeout=1200) as resp:
-            body = json.load(resp)
-    except urllib.error.HTTPError as exc:
-        detail = exc.read().decode(errors="replace")[:300]
-        if exc.code < 500:  # a bad request or missing model repeats for every record
-            raise SystemExit(f"Ollama refused the request (HTTP {exc.code}): {detail}") from None
-        raise ConnectionError(f"server_{exc.code}") from exc
-    except OSError as exc:
-        raise ConnectionError("no_reply") from exc
+    body = _local_json(request)
+    message = body.get("message")
+    if not isinstance(message, dict) or not isinstance(message.get("content"), str):
+        raise ConnectionError("invalid_reply")
     return {
-        "text": body["message"]["content"],
+        "text": message["content"],
         "stop_reason": body.get("done_reason", "unknown"),
         "input_tokens": body.get("prompt_eval_count", 0),
         "output_tokens": body.get("eval_count", 0),
@@ -110,12 +147,16 @@ def ollama_send(request: dict) -> dict:
 
 def installed_digests() -> dict[str, str]:
     """Exact versions of the local models, for the published results."""
-    with urllib.request.urlopen(f"{HOST}/api/tags", timeout=30) as resp:
-        return {
-            m["name"]: m["digest"]
-            for m in json.load(resp)["models"]
-            if m["name"] in (SMALL, STRONG)
-        }
+    models = _local_json().get("models")
+    if not isinstance(models, list):
+        raise ConnectionError("invalid_model_list")
+    return {
+        m["name"]: m["digest"]
+        for m in models
+        if isinstance(m, dict)
+        and m.get("name") in (SMALL, STRONG)
+        and isinstance(m.get("digest"), str)
+    }
 
 
 class OllamaBackend:
@@ -178,7 +219,7 @@ def parse_reply(reply: dict) -> tuple[str | None, bool, str | None]:
     try:
         body = json.loads(reply["text"])
         answer = body["answer"]
-    except (ValueError, KeyError, TypeError):
+    except (ValueError, KeyError, TypeError, RecursionError):
         return None, True, "invalid_reply"
     if answer in ASK_A_PERSON:
         return None, True, None

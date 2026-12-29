@@ -12,6 +12,16 @@ Parameters:
   LambdaRuntimeRoleArn:
     Type: String
     Description: Pre-provisioned execution role for the intake Lambda (not created by this stack).
+  EvidenceKeyArn:
+    Type: String
+    Description: Customer-managed symmetric KMS key for evidence, logs and Lambda configuration.
+    AllowedPattern: 'arn:[a-z0-9-]+:kms:[a-z0-9-]+:[0-9]{12}:key/[a-zA-Z0-9-]+'
+  PrivateSubnetIds:
+    Type: List<AWS::EC2::Subnet::Id>
+    Description: Private subnets with a route to the DynamoDB service.
+  IntakeSecurityGroupId:
+    Type: AWS::EC2::SecurityGroup::Id
+    Description: Security group in the same VPC as the private subnets.
   ScheduleExpression:
     Type: String
     Default: rate(1 hour)
@@ -31,6 +41,12 @@ Resources:
     Properties:
       TableName: spend-ops-control-tower-runs
       BillingMode: PAY_PER_REQUEST
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      SSESpecification:
+        SSEEnabled: true
+        SSEType: KMS
+        KMSMasterKeyId: !Ref EvidenceKeyArn
       AttributeDefinitions:
         - AttributeName: run_id
           AttributeType: S
@@ -50,6 +66,7 @@ Resources:
     Properties:
       LogGroupName: /aws/lambda/spend-ops-control-tower-intake
       RetentionInDays: !Ref LogRetentionInDays
+      KmsKeyId: !Ref EvidenceKeyArn
 
   IntakeFunction:
     Type: AWS::Serverless::Function
@@ -57,9 +74,14 @@ Resources:
     Properties:
       FunctionName: spend-ops-control-tower-intake
       Description: Spend intake pipeline — categorize, policy-check, route flagged items to the approval queue.
-      CodeUri: .
+      CodeUri: .lambda/
       Handler: spendops.lambda_handler.handler
       Role: !Ref LambdaRuntimeRoleArn
+      KmsKeyArn: !Ref EvidenceKeyArn
+      VpcConfig:
+        SubnetIds: !Ref PrivateSubnetIds
+        SecurityGroupIds:
+          - !Ref IntakeSecurityGroupId
       Environment:
         Variables:
           TABLE_NAME: !Ref EvidenceTable

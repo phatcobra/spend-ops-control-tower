@@ -43,7 +43,10 @@ def _amount(rng: random.Random, median: float) -> float:
 
 
 def generate(count: int = 10000, seed: int = 42):
-    """Return (records, truth): two parallel lists of dicts, deterministic."""
+    """Use a fixed simulation seed to reproduce synthetic records and labels.
+
+    These public fixture IDs and amounts require repeatability, never secrecy.
+    """
     rng = random.Random(seed)
     categories = list(CATEGORIES)
     records, truth = [], []
@@ -144,12 +147,12 @@ def generate(count: int = 10000, seed: int = 42):
     return records, truth
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--count", type=int, default=10000)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--out", default="data")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
 
     records, truth = generate(args.count, args.seed)
     out = Path(args.out)

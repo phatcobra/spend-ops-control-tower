@@ -26,6 +26,7 @@ Issues = "https://github.com/phatcobra/spend-ops-control-tower/issues"
 testpaths = ["tests"]
 
 [project.optional-dependencies]
+deploy = ["boto3>=1.43.78,<2"]
 dev = [
     "mypy>=2.5.0",
     "pytest>=9.2.0",

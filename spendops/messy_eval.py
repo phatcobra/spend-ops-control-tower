@@ -82,16 +82,7 @@ def paired_p(first_only: int, second_only: int) -> float:
     return min(1.0, 2 * tail)
 
 
-def score(records: list[dict], results: dict[str, dict], labels: dict[str, str]) -> dict:
-    known = [r for r in records if labels[r["record_id"]] in CATEGORIES]
-    vague = [r for r in records if labels[r["record_id"]] not in CATEGORIES]
-    right = {
-        r["record_id"]
-        for r in known
-        if results[r["record_id"]]["category"] == labels[r["record_id"]]
-    }
-    auto = [r for r in records if not results[r["record_id"]]["unsure"]]
-
+def _limit_errors(known: list[dict], results: dict[str, dict], labels: dict[str, str]) -> dict:
     def over(record, category):
         return category is not None and record["amount"] > CATEGORIES[category]["limit"]
 
@@ -99,7 +90,57 @@ def score(records: list[dict], results: dict[str, dict], labels: dict[str, str])
         (over(r, results[r["record_id"]]["category"]), over(r, labels[r["record_id"]]))
         for r in known
     ]
-    n = len(records)
+    return {
+        "false_over_limit_flags": sum(p and not t for p, t in pairs),
+        "missed_over_limit_flags": sum(t and not p for p, t in pairs),
+    }
+
+
+def _wrong_answers(
+    known: list[dict], results: dict[str, dict], labels: dict[str, str], right: set[str]
+) -> list[dict]:
+    return [
+        {
+            "record_id": r["record_id"],
+            "vendor": r["vendor"],
+            "description": r["description"],
+            "label": labels[r["record_id"]],
+            "answer": results[r["record_id"]]["category"],
+        }
+        for r in known
+        if r["record_id"] not in right
+    ]
+
+
+def _execution_stats(results: dict[str, dict]) -> dict:
+    n = len(results)
+    return {
+        "avg_latency_ms": round(sum(x["latency_ms"] for x in results.values()) / n, 1),
+        "escalated": sum(len(x.get("tiers", [])) > 1 for x in results.values()),
+        "problems": sum(bool(x.get("problem")) for x in results.values()),
+    }
+
+
+def _split_records(
+    records: list[dict], results: dict[str, dict], labels: dict[str, str]
+) -> tuple[list[dict], list[dict]]:
+    ids = {r["record_id"] for r in records}
+    if not records or len(ids) != len(records) or ids != results.keys():
+        raise ValueError("Expected one result per unique expense in a nonempty split.")
+    known = [r for r in records if labels[r["record_id"]] in CATEGORIES]
+    vague = [r for r in records if labels[r["record_id"]] not in CATEGORIES]
+    return known, vague
+
+
+def score(records: list[dict], results: dict[str, dict], labels: dict[str, str]) -> dict:
+    known, vague = _split_records(records, results, labels)
+    right = {
+        r["record_id"]
+        for r in known
+        if results[r["record_id"]]["category"] == labels[r["record_id"]]
+    }
+    auto = [r for r in records if not results[r["record_id"]]["unsure"]]
+
     return {
         "accuracy": round(len(right) / len(known), 4) if known else None,
         "correct": len(right),
@@ -113,22 +154,9 @@ def score(records: list[dict], results: dict[str, dict], labels: dict[str, str])
         else None,
         "no_answer_records": len(vague),
         "no_answer_records_sent_to_a_person": sum(results[r["record_id"]]["unsure"] for r in vague),
-        "false_over_limit_flags": sum(p and not t for p, t in pairs),
-        "missed_over_limit_flags": sum(t and not p for p, t in pairs),
-        "avg_latency_ms": round(sum(x["latency_ms"] for x in results.values()) / n, 1),
-        "escalated": sum(len(x.get("tiers", [])) > 1 for x in results.values()),
-        "problems": sum(bool(x.get("problem")) for x in results.values()),
-        "wrong": [
-            {
-                "record_id": r["record_id"],
-                "vendor": r["vendor"],
-                "description": r["description"],
-                "label": labels[r["record_id"]],
-                "answer": results[r["record_id"]]["category"],
-            }
-            for r in known
-            if r["record_id"] not in right
-        ],
+        **_limit_errors(known, results, labels),
+        **_execution_stats(results),
+        "wrong": _wrong_answers(known, results, labels, right),
     }
 
 
