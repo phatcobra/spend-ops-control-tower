@@ -1,32 +1,44 @@
-# Deploy notes
+# Deployment
 
-## Status (2026-12-17)
+## Offline proof
 
-Deploy-ready, **not live**. Verified blockers:
+From the repository root run `python proof/check_deployment.py --local` with
+`TABLE_NAME` unset. This calls the Python handler directly. The over-limit invoice
+without a receipt should go to the approval queue and the clean purchase should
+be eligible for automatic approval. The script prints `LOCAL PROOF: PASS` and
+exits with status zero if both decisions match. CI runs this check on pushes to
+main and on pull requests.
 
-1. Direct deploy from this VM: the stored AWS credentials are rejected —
-   `aws sts get-caller-identity` returns `InvalidClientTokenId: The
-   security token included in the request is invalid.`
-2. GitHub OIDC path: `.github/workflows/deploy.yml` assumes
-   `<DEPLOY_ROLE_ARN>`,
-   the role provisioned for `phatcobra/aws-operations-poc`. Its trust
-   policy's subject claim is scoped to that repository; it must be extended
-   to `repo:phatcobra/spend-ops-control-tower:ref:refs/heads/main` (and the
-   `production` environment subject) before AssumeRoleWithWebIdentity will
-   succeed for this repo. The Lambda runtime role parameter likewise needs
-   its resource scope confirmed for the new function/table names.
+The [200-case rules dashboard](https://phatcobra.github.io/spend-ops-control-tower/)
+is a static page. It requires no AWS services. The separate 240-case model
+comparison has a [saved report](../eval/messy/final.json).
 
-## To deploy once the trust is extended
+## Optional AWS deployment
 
-1. Run the **Deploy (AWS, OIDC)** workflow manually from GitHub Actions, or
-   locally with valid credentials:
-   `sam build && sam deploy --stack-name spend-ops-control-tower --region us-east-2 --resolve-s3 --capabilities CAPABILITY_IAM --parameter-overrides LambdaRuntimeRoleArn=<runtime role arn>`
-2. Verify: `python proof/check_deployment.py --live --region us-east-2`
-   — expected output ends with `LIVE PROOF: PASS`.
+**No live deployment has been verified.** Pushing code does not start the
+[AWS workflow](../.github/workflows/deploy.yml). Leave it unconfigured for local
+development. A manual deployment creates cloud resources that can incur charges,
+including scheduled invocations. Review [the template](../template.yaml) and
+the target account before proceeding.
 
-## What is proven without AWS
+1. Configure a GitHub environment named `production` restricted to `main`.
+   Require a reviewer where available. Configure the AWS deployment role for
+   GitHub OIDC with trust limited to this repository's production environment.
+   The environment subject differs from a branch-only subject.
+2. Store the deployment role ARN in the environment secret
+   `AWS_DEPLOY_ROLE_ARN` and a separate, pre-provisioned Lambda execution role
+   ARN in `AWS_LAMBDA_RUNTIME_ROLE_ARN`. The deployment role must be able to
+   deploy this stack and pass the execution role. The execution role needs
+   access to the function logs and evidence table. Keep account identifiers
+   and credentials out of issues, commits and public logs.
+3. Set the `AWS_REGION` environment variable in GitHub Actions if the default
+   `us-east-2` is unsuitable. Review the fixed resource names and check for an
+   existing stack. The workflow applies changes without another confirmation.
+4. When authorized, manually run **Deploy (AWS, OIDC)** on `main`. Missing role
+   configuration stops the workflow before cloud authentication. The job tests
+   the code, runs SAM and calls the live proof with two synthetic purchases.
+   Look for `LIVE PROOF: PASS`. This checks intake decisions only. Verify
+   scheduling, evidence writes and alerts separately.
 
-`python proof/check_deployment.py --local` executes the same
-`spendops.lambda_handler.handler` the Lambda runs, with one flagged record
-(over-limit + missing receipt → approval queue) and one clean record
-(auto-approve eligible), and prints PASS/FAIL. CI runs it on every push.
+After a temporary test, review the deployed resources and remove the test stack
+and any retained artifacts you no longer need.

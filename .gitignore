@@ -13,3 +13,11 @@ data/ground_truth.jsonl
 .coverage.*
 coverage.xml
 htmlcov/
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.pfx
+dist/
+build/

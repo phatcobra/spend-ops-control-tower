@@ -10,6 +10,8 @@ A Product Operations case study by Alexander Meisel. All 300 expenses are synthe
 
 [Reproduce the comparison](#quick-start) · [Inspect the final report](eval/messy/final.json) · [Read the labeling guide](docs/labeling/category-guide.md)
 
+For the earlier, separate 200-case comparison of two rules routers, [open the rules dashboard](https://phatcobra.github.io/spend-ops-control-tower/).
+
 ## Results on the final test
 
 The model and rules saw the same 240 expenses. Accuracy uses the 204 with a clear label. The remaining 36 measure how often each method recognized that it needed help.
@@ -48,9 +50,11 @@ python -m spendops.messy_eval --split final
 
 The replay should report **65/204** for rules and **168/204** for Qwen. It reads saved responses, checks the frozen prompt and labels, then writes the report to `eval/messy/final.json`. Rule execution times vary by machine.
 
-To rebuild the separate rules dashboard, run `python scripts/run_all.py` and open `dashboard/index.html`. To check intake decisions locally, run `python proof/check_deployment.py --local`.
+To rebuild the separate rules dashboard, run `python scripts/run_all.py` and open `dashboard/index.html`. To check intake decisions locally, leave `TABLE_NAME` unset and run `python proof/check_deployment.py --local`. The [example environment file](.env.example) lists optional settings. The program reads the process environment directly.
 
 ## Tests and development
+
+Read the [contribution guide](CONTRIBUTING.md), [code of conduct](CODE_OF_CONDUCT.md) and [security policy](SECURITY.md) before sharing reports or changes.
 
 Install [uv](https://docs.astral.sh/uv/) and run the following commands from the repository root. The development tools are pinned in [uv.lock](uv.lock).
 
@@ -73,7 +77,7 @@ The original workflow uses two tiers of fixed rules. Its cost assumptions are $0
 - **Built:** policy checks for limits, receipts and duplicates run before approval. Any flagged record goes to a person and is never auto-approved. Tests enforce this.
 - **Score:** 92.0% for the two-tier rules vs. 90.5% for one tier on 200 cases. That is three cases, which could be chance.
 - **Known flaws:** easy records contain the answer's keywords, hard records have a randomly assigned category, and some duplicate invoices carry the wrong label. Those flaws are why the test above uses new data.
-- **Dashboard:** [dashboard/index.html](dashboard/index.html)
+- [Open the 200-case rules dashboard](https://phatcobra.github.io/spend-ops-control-tower/) or inspect the [static HTML](dashboard/index.html).
 
 ```mermaid
 flowchart LR
@@ -98,7 +102,7 @@ To try the practice split from scratch, use a separate clone so the original res
 
 ## Deployment status
 
-The AWS SAM template defines a Lambda intake function, an EventBridge schedule, a DynamoDB evidence table and CloudWatch monitoring. CI exercises the handler locally. **No live AWS deployment has been verified.** The optional manual workflow requires an authorized AWS role for this repository. See [deployment notes](docs/DEPLOY.md).
+The AWS SAM template defines a Lambda intake function, an EventBridge schedule, a DynamoDB evidence table and CloudWatch monitoring. CI exercises the handler locally. **No live AWS deployment has been verified.** The separate AWS workflow requires a manual launch on `main` and configured deployment and runtime roles. See [deployment notes](docs/DEPLOY.md).
 
 ## Layout
 

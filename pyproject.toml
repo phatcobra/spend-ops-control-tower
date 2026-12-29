@@ -1,9 +1,26 @@
+[build-system]
+requires = ["uv_build==0.12.10"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "spendops"
+module-root = ""
+
 [project]
 name = "spend-ops-control-tower"
 version = "1.0.0"
 description = "Product Operations case study: investigate spend friction, build an AI intake workflow with a model router, validate it with evals."
+authors = [{ name = "phatcobra" }]
+readme = "README.md"
+license-files = ["LICENSE"]
+keywords = ["expense-review", "product-operations", "evaluation", "human-review"]
 requires-python = ">=3.12"
 dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/phatcobra/spend-ops-control-tower#readme"
+Repository = "https://github.com/phatcobra/spend-ops-control-tower"
+Issues = "https://github.com/phatcobra/spend-ops-control-tower/issues"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

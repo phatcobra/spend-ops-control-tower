@@ -1,17 +1,6 @@
 name: Deploy (AWS, OIDC)
 
-# Mirrors the aws-operations-poc deploy pattern: no long-lived AWS keys,
-# credentials come from GitHub OIDC only.
-#
-# KNOWN SETUP REQUIREMENT (see README "Deploy status"): the IAM role below
-# was provisioned for phatcobra/aws-operations-poc. Its OIDC trust policy
-# must be extended to this repository's subject claim
-# (repo:phatcobra/spend-ops-control-tower:...) and its permissions scoped to
-# this stack before this workflow can succeed. Until then the
-# configure-aws-credentials step will fail with an AssumeRole error — that
-# failure is the expected, honest state, not a bug in this workflow.
-# This workflow is therefore manual-only (workflow_dispatch).
-
+# Manual only. The production environment supplies role references.
 on:
   workflow_dispatch:
 
@@ -21,32 +10,49 @@ permissions:
 
 jobs:
   deploy-and-prove:
-    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
     environment: production
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION || 'us-east-2' }}
     steps:
+      - name: Require production configuration before attempting deployment
+        env:
+          DEPLOY_ROLE: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          RUNTIME_ROLE: ${{ secrets.AWS_LAMBDA_RUNTIME_ROLE_ARN }}
+        run: |
+          if [[ -z "$DEPLOY_ROLE" || -z "$RUNTIME_ROLE" ]]; then
+            echo "::error::Set both production role secrets as described in docs/DEPLOY.md."
+            exit 1
+          fi
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version-file: .python-version
       - name: Run tests first
         run: |
-          pip install --quiet pytest
-          python -m pytest -q
+          python -m pip install uv==0.12.10
+          uv sync --locked --extra dev --no-install-project
+          uv run --no-sync python -m pytest -q
       - uses: aws-actions/setup-sam@v2
       - name: Configure AWS credentials via OIDC
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
-          aws-region: us-east-2
+          aws-region: ${{ env.AWS_REGION }}
+          mask-aws-account-id: true
       - name: Build and deploy
+        env:
+          RUNTIME_ROLE: ${{ secrets.AWS_LAMBDA_RUNTIME_ROLE_ARN }}
         run: |
           sam build --template-file template.yaml
           sam deploy --stack-name spend-ops-control-tower \
-            --region us-east-2 \
+            --region "$AWS_REGION" \
             --resolve-s3 \
             --capabilities CAPABILITY_IAM \
-            --parameter-overrides \
-              LambdaRuntimeRoleArn="${{ secrets.AWS_LAMBDA_RUNTIME_ROLE_ARN }}" \
+            --parameter-overrides "LambdaRuntimeRoleArn=$RUNTIME_ROLE" \
             --no-confirm-changeset --no-fail-on-empty-changeset
       - name: Verify the live deployment
-        run: python proof/check_deployment.py --live --region us-east-2
+        run: python proof/check_deployment.py --live --region "$AWS_REGION"
