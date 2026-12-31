@@ -45,9 +45,9 @@ jobs:
           python -m spendops.messy_eval --split final
       - name: Verify local intake and approval decisions
         run: python proof/check_deployment.py --local
-      - name: Stage the reviewed dashboard only
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      - name: Check and stage only the committed dashboard
         run: |
+          test "$(git ls-tree HEAD -- dashboard/index.html | cut -d ' ' -f1)" = 100644
           mkdir .site
           git show HEAD:dashboard/index.html > .site/index.html
           test -s .site/index.html

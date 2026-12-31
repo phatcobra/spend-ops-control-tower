@@ -47,3 +47,18 @@ def test_checked_in_findings_match_the_seeded_dataset():
     findings = analyze(*generate(10_000, seed=42))
     assert findings == json.loads((ROOT / "analysis/findings.json").read_text(encoding="utf-8"))
     assert render_markdown(findings) == (ROOT / "analysis/findings.md").read_text(encoding="utf-8")
+
+
+def test_published_dashboard_matches_saved_results_and_stays_static():
+    # Latencies vary across runs, so reproduce the release using the saved measurements.
+    findings = json.loads((ROOT / "analysis/findings.json").read_text(encoding="utf-8"))
+    results = json.loads((ROOT / "eval/results.json").read_text(encoding="utf-8"))
+    page = (ROOT / "dashboard/index.html").read_text(encoding="utf-8")
+    assert page == build(findings, results)
+    policy = (
+        '<meta http-equiv="Content-Security-Policy" content="'
+        "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+        '">'
+    )
+    assert page.split('<meta charset="utf-8">', 1)[1].lstrip().startswith(policy)
+    assert "<script" not in page.lower()
